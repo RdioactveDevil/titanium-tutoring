@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adjustmentInput, packInput, paymentInput, classInput, enrolInput, centsFromDollars, dateYmd, familyInput, rateInput, studentInput, settingsInput, termInput, tutorInput } from "../../lib/office/validation";
+import { expenseInput, adjustmentInput, packInput, paymentInput, classInput, enrolInput, centsFromDollars, dateYmd, familyInput, rateInput, studentInput, settingsInput, termInput, tutorInput } from "../../lib/office/validation";
 
 describe("centsFromDollars", () => {
   it("parses dollars to integer cents", () => {
@@ -214,5 +214,33 @@ describe("adjustmentInput", () => {
     expect(adjustmentInput.safeParse({ ...base, dollars: "0" }).success).toBe(false);
     expect(adjustmentInput.safeParse({ ...base, kind: "opening_balance" }).success).toBe(false);
     expect(adjustmentInput.safeParse({ ...base, note: "  " }).success).toBe(false);
+  });
+});
+
+describe("expenseInput", () => {
+  const CAT = "00000000-0000-4000-8000-000000000001";
+  const base = { spent_on: "2027-03-02", amount: "110.00", gst: "10.00", category_id: CAT, supplier: " Officeworks ", note: "" };
+  it("parses to cents and trims", () => {
+    expect(expenseInput.parse(base)).toEqual({ spent_on: "2027-03-02", amount_cents: 11000, gst_cents: 1000, category_id: CAT, supplier: "Officeworks", note: null });
+  });
+  it("treats blank GST as 0 and missing optionals as null", () => {
+    const r = expenseInput.parse({ spent_on: "2027-03-02", amount: "5", gst: "  ", category_id: CAT });
+    expect(r.gst_cents).toBe(0);
+    expect(r.supplier).toBeNull();
+    expect(r.note).toBeNull();
+  });
+  it("rejects zero amount, GST over amount, bad category and bad date", () => {
+    expect(expenseInput.safeParse({ ...base, amount: "0" }).success).toBe(false);
+    const g = expenseInput.safeParse({ ...base, gst: "110.01" });
+    expect(g.success ? "" : g.error.issues[0].message).toBe("GST can't be more than the amount");
+    expect(expenseInput.safeParse({ ...base, gst: "110" }).success).toBe(true);
+    expect(expenseInput.safeParse({ ...base, category_id: "nope" }).success).toBe(false);
+    expect(expenseInput.safeParse({ ...base, spent_on: "2027-02-30" }).success).toBe(false);
+  });
+  it("gives friendly max-length messages", () => {
+    const s = expenseInput.safeParse({ ...base, supplier: "x".repeat(121) });
+    expect(s.success ? "" : s.error.issues[0].message).toBe("Supplier must be at most 120 characters");
+    const n = expenseInput.safeParse({ ...base, note: "x".repeat(501) });
+    expect(n.success ? "" : n.error.issues[0].message).toBe("Note must be at most 500 characters");
   });
 });

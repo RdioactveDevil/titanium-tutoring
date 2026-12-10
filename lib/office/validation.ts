@@ -208,3 +208,15 @@ export const adjustmentInput = z
     note: z.string().trim().min(1, "A note is required").max(500),
   })
   .transform(({ dollars, kind, ...rest }) => ({ ...rest, kind, amount_cents: kind === "credit" ? -dollars : dollars }));
+
+export const expenseInput = z
+  .object({
+    spent_on: dateYmd,
+    amount: centsFromDollars().refine((c) => c > 0, "Amount must be greater than $0"),
+    gst: z.string().optional().transform((s) => ((s ?? "").trim() === "" ? "0" : s!)).pipe(centsFromDollars()),
+    category_id: uuid,
+    supplier: z.string().trim().max(120, "Supplier must be at most 120 characters").optional().transform((s) => (s === undefined || s === "" ? null : s)),
+    note: z.string().trim().max(500, "Note must be at most 500 characters").optional().transform((s) => (s === undefined || s === "" ? null : s)),
+  })
+  .refine((e) => e.gst <= e.amount, { message: "GST can't be more than the amount", path: ["gst"] })
+  .transform(({ amount, gst, ...rest }) => ({ ...rest, amount_cents: amount, gst_cents: gst }));

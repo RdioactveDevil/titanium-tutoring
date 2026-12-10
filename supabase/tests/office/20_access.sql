@@ -251,3 +251,12 @@ do $$ declare t text; p text; begin
     end loop;
   end loop;
 end $$;
+
+-- Receipts bucket is private, capped at 5 MB, and limited to JPEG/PDF.
+do $$ begin
+  if not exists (
+    select 1 from storage.buckets
+    where id = 'receipts' and public = false and file_size_limit = 5242880
+      and allowed_mime_types = array['image/jpeg','application/pdf']
+  ) then raise exception 'receipts bucket limits missing'; end if;
+end $$;
