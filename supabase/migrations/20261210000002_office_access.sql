@@ -75,7 +75,7 @@ as $$
   join public.students s on s.id = ls.student_id
   join public.families f on f.id = s.family_id
   where ls.lesson_id = any (p_lesson_ids)
-    and (l.tutor_id = auth.uid() or public.is_admin())
+    and ((l.tutor_id = auth.uid() and public.is_staff()) or public.is_admin())
 $$;
 
 revoke execute on function public.tutor_lesson_roster(uuid[]) from public, anon;
@@ -91,7 +91,7 @@ begin
     'lesson_students','hour_packs','payments','adjustments','expenses'
   ] loop
     execute format('alter table public.%I enable row level security', t);
-    execute format('revoke all on public.%I from public, anon', t);
+    execute format('revoke all on public.%I from public, anon, authenticated', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
     execute format(
       'create policy admin_all on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())',
@@ -100,20 +100,22 @@ begin
 end $$;
 
 create policy tutor_select_own on public.staff
-  for select to authenticated using (id = auth.uid());
+  for select to authenticated using (id = auth.uid() and public.is_staff());
 
 create policy tutor_select_own on public.tutor_rates
-  for select to authenticated using (tutor_id = auth.uid());
+  for select to authenticated using (tutor_id = auth.uid() and public.is_staff());
 
 create policy tutor_select_own on public.lessons
-  for select to authenticated using (tutor_id = auth.uid());
+  for select to authenticated using (tutor_id = auth.uid() and public.is_staff());
 
 create policy tutor_select_own on public.classes
   for select to authenticated using (
-    tutor_id = auth.uid()
-    or exists (
-      select 1 from public.lessons l
-      where l.class_id = classes.id and l.tutor_id = auth.uid()
+    public.is_staff() and (
+      tutor_id = auth.uid()
+      or exists (
+        select 1 from public.lessons l
+        where l.class_id = classes.id and l.tutor_id = auth.uid()
+      )
     )
   );
 

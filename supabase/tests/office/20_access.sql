@@ -217,3 +217,37 @@ do $$ begin
   end if;
 end $$;
 reset role;
+
+-- Deactivated users lose access (R8).
+update staff set active = false where id = '00000000-0000-0000-0000-0000000000a1';
+select office_test.login('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  if public.is_staff() then raise exception 'inactive: is_staff true'; end if;
+  if (select count(*) from tutor_lesson_roster(array['00000000-0000-0000-0000-0000000000d1']::uuid[])) <> 0 then
+    raise exception 'inactive: roster rows';
+  end if;
+  if (select count(*) from lessons) <> 0 then raise exception 'inactive: lessons'; end if;
+  if (select count(*) from classes) <> 0 then raise exception 'inactive: classes'; end if;
+  if (select count(*) from tutor_rates) <> 0 then raise exception 'inactive: tutor_rates'; end if;
+  if (select count(*) from staff) <> 0 then raise exception 'inactive: staff'; end if;
+end $$;
+reset role;
+update staff set active = false where id = '00000000-0000-0000-0000-0000000000a0';
+select office_test.login('00000000-0000-0000-0000-0000000000a0');
+do $$ begin
+  if public.is_admin() then raise exception 'inactive: is_admin true'; end if;
+  if (select count(*) from families) <> 0 then raise exception 'inactive: admin sees families'; end if;
+end $$;
+reset role;
+
+-- No leftover table privileges beyond DML for authenticated.
+do $$ declare t text; p text; begin
+  for t in select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind = 'r' loop
+    foreach p in array array['TRUNCATE','REFERENCES','TRIGGER'] loop
+      if has_table_privilege('authenticated', 'public.' || quote_ident(t), p) then
+        raise exception 'privs: authenticated has % on %', p, t;
+      end if;
+    end loop;
+  end loop;
+end $$;
