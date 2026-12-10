@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centsFromDollars, dateYmd, familyInput, rateInput, studentInput, settingsInput, termInput, tutorInput } from "../../lib/office/validation";
+import { classInput, enrolInput, centsFromDollars, dateYmd, familyInput, rateInput, studentInput, settingsInput, termInput, tutorInput } from "../../lib/office/validation";
 
 describe("centsFromDollars", () => {
   it("parses dollars to integer cents", () => {
@@ -115,5 +115,61 @@ describe("familyInput / studentInput", () => {
     expect(studentInput.parse({ first_name: " Lee ", last_name: "", year_level: "Year 9", school: "", subjects: " " })).toEqual({
       first_name: "Lee", last_name: null, year_level: "Year 9", school: null, subjects: null,
     });
+  });
+});
+
+const TUTOR = "11111111-1111-4111-8111-111111111111";
+const baseClass = { name: "Maths Y10", subject: "", kind: "group", mode: "online", location: "", gradefarm_link: "", tutor_id: TUTOR, weekday: "", start_time: "", duration_minutes: "60", starts_on: "2027-02-01", ends_on: "" };
+
+describe("classInput", () => {
+  it("accepts a weekly class (0 = Sunday) with both weekday and time", () => {
+    const r = classInput.parse({ ...baseClass, weekday: "0", start_time: "16:00" });
+    expect(r.weekday).toBe(0);
+    expect(r.start_time).toBe("16:00");
+    expect(r.duration_minutes).toBe(60);
+    expect(r.ends_on).toBeNull();
+  });
+  it("accepts an ad-hoc class with neither", () => {
+    const r = classInput.parse(baseClass);
+    expect(r.weekday).toBeNull();
+    expect(r.start_time).toBeNull();
+  });
+  it("rejects only one of weekday/time", () => {
+    expect(classInput.safeParse({ ...baseClass, weekday: "2" }).success).toBe(false);
+    expect(classInput.safeParse({ ...baseClass, start_time: "16:00" }).success).toBe(false);
+  });
+  it("rejects bad weekday, time and duration", () => {
+    expect(classInput.safeParse({ ...baseClass, weekday: "7", start_time: "16:00" }).success).toBe(false);
+    expect(classInput.safeParse({ ...baseClass, weekday: "1", start_time: "25:00" }).success).toBe(false);
+    expect(classInput.safeParse({ ...baseClass, duration_minutes: "14" }).success).toBe(false);
+    expect(classInput.safeParse({ ...baseClass, duration_minutes: "301" }).success).toBe(false);
+    expect(classInput.safeParse({ ...baseClass, duration_minutes: "" }).success).toBe(false);
+    expect(classInput.safeParse({ ...baseClass, tutor_id: "nope" }).success).toBe(false);
+  });
+  it("rejects an end date before the start", () => {
+    expect(classInput.safeParse({ ...baseClass, ends_on: "2027-01-31" }).success).toBe(false);
+  });
+});
+
+const baseEnrol = { student_id: TUTOR, class_id: TUTOR, starts_on: "2027-02-01", pricing: "per_lesson", dollars: "70" };
+
+describe("enrolInput", () => {
+  it("per_lesson requires a positive rate", () => {
+    expect(enrolInput.parse(baseEnrol)).toMatchObject({ pricing: "per_lesson", rate_cents: 7000, term_fee_cents: null });
+    expect(enrolInput.safeParse({ ...baseEnrol, dollars: "" }).success).toBe(false);
+    expect(enrolInput.safeParse({ ...baseEnrol, dollars: "0" }).success).toBe(false);
+  });
+  it("per_term requires a fee but allows $0", () => {
+    expect(enrolInput.parse({ ...baseEnrol, pricing: "per_term", dollars: "650" })).toMatchObject({ rate_cents: null, term_fee_cents: 65000 });
+    expect(enrolInput.parse({ ...baseEnrol, pricing: "per_term", dollars: "0" }).term_fee_cents).toBe(0);
+    expect(enrolInput.safeParse({ ...baseEnrol, pricing: "per_term", dollars: "" }).success).toBe(false);
+  });
+  it("hour_pack needs neither and ignores any amount", () => {
+    expect(enrolInput.parse({ ...baseEnrol, pricing: "hour_pack", dollars: "" })).toMatchObject({ rate_cents: null, term_fee_cents: null });
+    expect(enrolInput.parse({ ...baseEnrol, pricing: "hour_pack", dollars: "99" })).toMatchObject({ rate_cents: null, term_fee_cents: null });
+  });
+  it("rejects unknown pricing and bad dates", () => {
+    expect(enrolInput.safeParse({ ...baseEnrol, pricing: "free" }).success).toBe(false);
+    expect(enrolInput.safeParse({ ...baseEnrol, starts_on: "x" }).success).toBe(false);
   });
 });

@@ -104,3 +104,71 @@ export const studentInput = z.object({
   school: optText(120),
   subjects: optText(200),
 });
+
+const uuid = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Invalid id");
+
+const blank = (v: unknown) => typeof v === "string" && v.trim() === "";
+
+export const classInput = z
+  .object({
+    name: z.string().trim().min(1, "Class name is required").max(120),
+    subject: optText(120),
+    kind: z.enum(["one_to_one", "group"], { error: "Choose one-to-one or group" }),
+    mode: z.enum(["online", "in_person"], { error: "Choose online or in person" }),
+    location: optText(200),
+    gradefarm_link: optText(500),
+    tutor_id: uuid,
+    weekday: z.preprocess((v) => (v === undefined || blank(v) ? null : v), z.union([z.null(), intField(0, 6, "Weekday")])),
+    start_time: z
+      .string()
+      .trim()
+      .optional()
+      .transform((s) => (s === undefined || s === "" ? null : s))
+      .pipe(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Enter a time like 16:00").nullable()),
+    duration_minutes: intField(15, 300, "Duration"),
+    starts_on: dateYmd,
+    ends_on: z
+      .string()
+      .trim()
+      .optional()
+      .transform((s) => (s === undefined || s === "" ? null : s))
+      .pipe(dateYmd.nullable()),
+  })
+  .refine((c) => (c.weekday === null) === (c.start_time === null), {
+    message: "Set both a weekday and a start time for a weekly class, or leave both blank for a one-off class",
+    path: ["start_time"],
+  })
+  .refine((c) => c.ends_on === null || c.ends_on >= c.starts_on, { message: "End date must be on or after the start date", path: ["ends_on"] });
+
+export const PRICINGS = ["per_lesson", "per_term", "hour_pack"] as const;
+
+export const enrolInput = z
+  .object({
+    student_id: uuid,
+    class_id: uuid,
+    starts_on: dateYmd,
+    pricing: z.enum(PRICINGS, { error: "Choose a pricing type" }),
+    dollars: z.string().optional().default(""),
+  })
+  .transform((v, ctx) => {
+    const { dollars, ...rest } = v;
+    if (v.pricing === "hour_pack") return { ...rest, rate_cents: null as number | null, term_fee_cents: null as number | null };
+    const label = v.pricing === "per_lesson" ? "rate per lesson" : "fee per term";
+    if (dollars.trim() === "") {
+      ctx.addIssue({ code: "custom", message: `Enter the ${label}`, path: ["dollars"] });
+      return z.NEVER;
+    }
+    const c = centsFromDollars().safeParse(dollars);
+    if (!c.success) {
+      ctx.addIssue({ code: "custom", message: c.error.issues[0]?.message ?? "Invalid amount", path: ["dollars"] });
+      return z.NEVER;
+    }
+    if (v.pricing === "per_lesson") {
+      if (c.data <= 0) {
+        ctx.addIssue({ code: "custom", message: "Rate per lesson must be greater than $0", path: ["dollars"] });
+        return z.NEVER;
+      }
+      return { ...rest, rate_cents: c.data as number | null, term_fee_cents: null as number | null };
+    }
+    return { ...rest, rate_cents: null as number | null, term_fee_cents: c.data as number | null };
+  });
