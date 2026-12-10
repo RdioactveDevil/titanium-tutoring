@@ -42,12 +42,12 @@ export default async function OfficeHome() {
       all<Enquiry>(supabase, 'enquiries', 'id, parent_name, student_first_name, stage, last_contacted_at, created_at', ['id']),
       all<Pick<Class, 'id' | 'name'>>(supabase, 'classes', 'id, name', ['id']),
       all<Pick<Family, 'id' | 'parent_name'>>(supabase, 'families', 'id, parent_name', ['id']),
-      all<Pick<Student, 'id' | 'first_name' | 'last_name'>>(supabase, 'students', 'id, first_name, last_name', ['id']),
+      all<Pick<Student, 'id' | 'first_name' | 'last_name' | 'active'>>(supabase, 'students', 'id, first_name, last_name, active', ['id']),
       all<Expense>(supabase, 'expenses', 'id, spent_on, amount_cents', ['id']),
     ])
     if (settingsRes.error) throw settingsRes.error
     const settings = settingsRes.data as Settings
-    const attention = needsAttention({ ...input, settings, enquiries, now })
+    const attention = needsAttention({ ...input, settings, enquiries, now, inactiveStudentIds: students.filter((s) => !s.active).map((s) => s.id) })
     const month = today.slice(0, 7)
     const cash = cashByMonth(input.payments, expenses, `${month}-01`, today)[0] ?? { inCents: 0, outCents: 0, netCents: 0 }
     data = { today, input, attention, cash, enquiries, classes, families, students }
@@ -65,6 +65,8 @@ export default async function OfficeHome() {
   const className = new Map(classes.map((c) => [c.id, c.name]))
   const familyName = new Map(families.map((f) => [f.id, f.parent_name]))
   const studentName = new Map(students.map((s) => [s.id, [s.first_name, s.last_name].filter(Boolean).join(' ')]))
+  const familyOf = new Map(input.students.map((s) => [s.id, s.family_id]))
+  const studentLink = (id: string, text: ReactNode) => <Link href={`/office/families/${familyOf.get(id) ?? ''}`}>{text}</Link>
   const enquiryById = new Map(enquiries.map((e) => [e.id, e]))
   const lessonById = new Map(input.lessons.map((l) => [l.id, l]))
   const hoursText = (h: number) => `${h.toFixed(2).replace(/\.?0+$/, '')} h`
@@ -103,12 +105,12 @@ export default async function OfficeHome() {
       <Section
         title="Low on hours"
         empty="Nobody is running low."
-        items={attention.lowHours.map((s) => ({ key: s.studentId, node: <>{studentName.get(s.studentId) ?? 'Student'}: {hoursText(s.hours)} left</> }))}
+        items={attention.lowHours.map((s) => ({ key: s.studentId, node: studentLink(s.studentId, `${studentName.get(s.studentId) ?? 'Student'}: ${hoursText(s.hours)} left`) }))}
       />
       <Section
         title="Overdrawn hours"
         empty="Nobody is overdrawn."
-        items={attention.overdrawn.map((s) => ({ key: s.studentId, node: <>{studentName.get(s.studentId) ?? 'Student'}: {hoursText(s.hours)}</> }))}
+        items={attention.overdrawn.map((s) => ({ key: s.studentId, node: studentLink(s.studentId, `${studentName.get(s.studentId) ?? 'Student'}: ${hoursText(s.hours)}`) }))}
       />
       <Section
         title="Enquiries gone quiet"

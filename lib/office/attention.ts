@@ -14,7 +14,7 @@ export interface Attention {
 }
 
 /** What the admin should look at today. Pure; every list is deterministic (ties broken by id). */
-export function needsAttention(input: MoneyInput & { settings: Settings; enquiries: Enquiry[]; now: string }): Attention {
+export function needsAttention(input: MoneyInput & { settings: Settings; enquiries: Enquiry[]; now: string; inactiveStudentIds?: string[] }): Attention {
   const now = Date.parse(input.now);
 
   const unrecordedLessons = input.lessons
@@ -32,7 +32,13 @@ export function needsAttention(input: MoneyInput & { settings: Settings; enquiri
     .filter((f) => f.owingCents > 0)
     .sort((a, b) => b.owingCents - a.owingCents || cmp(a.familyId, b.familyId));
 
-  const hours = [...hoursLeft(input)].map(([studentId, h]) => ({ studentId, hours: h }));
+  // Only students who track hours: they have a pack or an hour_pack enrolment (same rule as the family page).
+  const tracksHours = new Set([
+    ...input.hourPacks.map((p) => p.student_id),
+    ...input.enrolments.filter((e) => e.pricing === "hour_pack").map((e) => e.student_id),
+  ]);
+  const inactive = new Set(input.inactiveStudentIds ?? []);
+  const hours = [...hoursLeft(input)].filter(([id]) => tracksHours.has(id) && !inactive.has(id)).map(([studentId, h]) => ({ studentId, hours: h }));
   const byHours = (a: { studentId: string; hours: number }, b: { studentId: string; hours: number }) =>
     a.hours - b.hours || cmp(a.studentId, b.studentId);
   const lowHours = hours.filter((h) => h.hours >= 0 && h.hours <= input.settings.low_hours_threshold).sort(byHours);

@@ -6,7 +6,7 @@ import type { Enquiry, Settings } from "../../lib/office/types";
 const NOW = "2026-12-10T03:00:00Z";
 const settings: Settings = { id: 1, notice_hours: 24, low_hours_threshold: 2, stale_enquiry_days: 7, gst_registered: false, created_at: NOW };
 
-type Input = MoneyInput & { settings: Settings; enquiries: Enquiry[]; now: string };
+type Input = MoneyInput & { settings: Settings; enquiries: Enquiry[]; now: string; inactiveStudentIds?: string[] };
 function base(over: Partial<Input> = {}): Input {
   return {
     today: "2026-12-10", gstRegistered: false, students: [], classes: [], enrolments: [], terms: [], termFees: [],
@@ -75,5 +75,18 @@ describe("needsAttention", () => {
       ],
     }));
     expect(r.staleEnquiries).toEqual(["older", "trial", "eight"]);
+  });
+
+  it("ignores students without hour packs or an hour_pack enrolment, and inactive students", () => {
+    const enrol = (id: string, student_id: string, pricing: "per_term" | "hour_pack") =>
+      ({ id, student_id, class_id: "c1", starts_on: "2026-01-01", ends_on: null, pricing, rate_cents: null, term_fee_cents: 1000, created_at: NOW });
+    const r = needsAttention(base({
+      students: ["term", "none", "enrolOnly", "gone"].map((id) => ({ id, family_id: "f" })),
+      enrolments: [enrol("e1", "term", "per_term"), enrol("e2", "enrolOnly", "hour_pack")],
+      hourPacks: [pack("1", "gone", 1)],
+      inactiveStudentIds: ["gone"],
+    }));
+    expect(r.lowHours).toEqual([{ studentId: "enrolOnly", hours: 0 }]);
+    expect(r.overdrawn).toEqual([]);
   });
 });

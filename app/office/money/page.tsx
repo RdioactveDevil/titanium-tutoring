@@ -89,6 +89,8 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
       <p>
         <Link href="/office/money/expenses">Expenses</Link>
         {' · '}
+        <Link href={`/office/pay?from=${from}&to=${to}`}>Tutor pay</Link>
+        {' · '}
         <a href={exportHref('payments')}>Payments CSV</a>
         {' · '}
         <a href={exportHref('expenses')}>Expenses CSV</a>

@@ -29,7 +29,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
       const wanted = one(sp.tutor)
       tutorId = tutors.find((t) => t.id === wanted)?.id ?? tutors.find((t) => t.active)?.id ?? tutors[0]?.id ?? ''
     }
-    const input = !isAdmin ? await loadTutorPayInput(supabase, tutorId, today) : tutorId ? await loadMoneyInput(supabase, today) : null
+    const input = !isAdmin ? await loadTutorPayInput(supabase, tutorId, from, to, today) : tutorId ? await loadMoneyInput(supabase, today) : null
     const classes = await all<Pick<Class, 'id' | 'name'>>(supabase, 'classes', 'id, name', ['id'])
     data = { tutors, tutorId, input, classes }
   } catch (e) {

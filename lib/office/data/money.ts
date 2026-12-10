@@ -1,16 +1,20 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MoneyInput } from "../money";
-import { adelaideDate } from "../time";
+import { addDays, adelaideDate } from "../time";
 import type { Adjustment, Enrolment, EnrolmentTermFee, HourPack, Payment, Settings, Term, TutorRate } from "../types";
 
 const PAGE = 1000;
 
 /** Fetches every row of a table in pages (PostgREST caps a single response at 1000 rows). Throws on any error. */
-export async function all<T>(supabase: SupabaseClient, table: string, columns: string, order: string[]): Promise<T[]> {
+export async function all<T>(
+  supabase: SupabaseClient, table: string, columns: string, order: string[],
+  /** Optional filter applied to every page's query (e.g. a date range). */
+  filter: (q: any) => any = (q) => q, // eslint-disable-line @typescript-eslint/no-explicit-any
+): Promise<T[]> {
   const rows: T[] = [];
   for (let from = 0; ; from += PAGE) {
     // Order on a unique key (the id or the full composite primary key) so pages never overlap or skip rows.
-    let q = supabase.from(table).select(columns);
+    let q = filter(supabase.from(table).select(columns));
     for (const col of order) q = q.order(col);
     const { data, error } = await q.range(from, from + PAGE - 1);
     if (error) throw error;
@@ -54,22 +58,24 @@ export async function loadLowHoursThreshold(supabase: SupabaseClient): Promise<n
 
 /**
  * Builds a MoneyInput from only what a tutor may read (their own lessons, rates and staff row).
+ * Lessons are limited to the range (with margin so the Adelaide-date check in tutorPay sees edge lessons).
  * Every other array is empty. Throws on any query error.
  */
-export async function loadTutorPayInput(supabase: SupabaseClient, tutorId: string, today: string = adelaideDate(new Date().toISOString())): Promise<MoneyInput> {
+export async function loadTutorPayInput(
+  supabase: SupabaseClient, tutorId: string, from: string, to: string, today: string = adelaideDate(new Date().toISOString()),
+): Promise<MoneyInput> {
+  const lo = `${addDays(from, -1)}T00:00:00Z`;
+  const hi = `${addDays(to, 2)}T00:00:00Z`;
   const [lessons, rates, staff] = await Promise.all([
-    supabase.from("lessons").select("id, class_id, tutor_id, starts_at, duration_minutes, status, pay_tutor, is_trial").eq("tutor_id", tutorId).order("id"),
-    supabase.from("tutor_rates").select("id, tutor_id, hourly_cents, effective_from, created_at").eq("tutor_id", tutorId).order("id"),
-    supabase.from("staff").select("id, on_costs_pct").eq("id", tutorId),
+    all<MoneyInput["lessons"][number]>(
+      supabase, "lessons", "id, class_id, tutor_id, starts_at, duration_minutes, status, pay_tutor, is_trial", ["id"],
+      (q) => q.eq("tutor_id", tutorId).gte("starts_at", lo).lt("starts_at", hi),
+    ),
+    all<TutorRate>(supabase, "tutor_rates", "id, tutor_id, hourly_cents, effective_from, created_at", ["id"], (q) => q.eq("tutor_id", tutorId)),
+    all<MoneyInput["staff"][number]>(supabase, "staff", "id, on_costs_pct", ["id"], (q) => q.eq("id", tutorId)),
   ]);
-  if (lessons.error) throw lessons.error;
-  if (rates.error) throw rates.error;
-  if (staff.error) throw staff.error;
   return {
     today, gstRegistered: false, students: [], classes: [], enrolments: [], terms: [], termFees: [],
-    lessons: (lessons.data ?? []) as MoneyInput["lessons"],
-    lessonStudents: [], hourPacks: [], payments: [], adjustments: [],
-    rates: (rates.data ?? []) as TutorRate[],
-    staff: (staff.data ?? []) as MoneyInput["staff"],
+    lessons, lessonStudents: [], hourPacks: [], payments: [], adjustments: [], rates, staff,
   };
 }

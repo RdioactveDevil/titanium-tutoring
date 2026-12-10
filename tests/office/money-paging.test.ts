@@ -8,6 +8,7 @@ function fakeClient(total: number) {
       calls.table = table;
       const q = {
         select: () => q,
+        gte: (c: string, v: string) => { calls.order.push(`gte:${c}:${v}`); return q; },
         order: (c: string) => { calls.order.push(c); return q; },
         range: (a: number, b: number) => {
           calls.ranges.push([a, b]);
@@ -29,5 +30,12 @@ describe("all() paging helper", () => {
     expect(new Set(rows.map((r) => r.i)).size).toBe(2500);
     expect(calls.ranges).toEqual([[0, 999], [1000, 1999], [2000, 2999]]);
     expect(calls.order).toEqual(["lesson_id", "student_id", "lesson_id", "student_id", "lesson_id", "student_id"]);
+  });
+
+  it("applies the filter to every page", async () => {
+    const { client, calls } = fakeClient(1500);
+    const rows = await all<{ i: number }>(client, "lessons", "id", ["id"], (q) => q.gte("starts_at", "2026-12-01"));
+    expect(rows).toHaveLength(1500);
+    expect(calls.order).toEqual(["gte:starts_at:2026-12-01", "id", "gte:starts_at:2026-12-01", "id"]);
   });
 });
