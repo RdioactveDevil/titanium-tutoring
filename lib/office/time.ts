@@ -22,3 +22,20 @@ export function localDateTimeToIso(local: string): string {
   }
   return new Date(t.getTime()).toISOString();
 }
+
+/** Monday-start week containing the given YYYY-MM-DD (a plain calendar date, so no DST involved). */
+export function weekRange(anyYmd: string): { from: string; to: string; days: string[] } {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(anyYmd);
+  if (!m) throw new Error("Invalid date");
+  const base = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const dow = (new Date(base).getUTCDay() + 6) % 7; // Monday = 0
+  const days = Array.from({ length: 7 }, (_, i) => new Date(base + (i - dow) * 86400000).toISOString().slice(0, 10));
+  return { from: days[0], to: days[6], days };
+}
+
+/** Adds whole days to a YYYY-MM-DD date. */
+export function addDays(ymd: string, n: number): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!m) throw new Error("Invalid date");
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) + n * 86400000).toISOString().slice(0, 10);
+}

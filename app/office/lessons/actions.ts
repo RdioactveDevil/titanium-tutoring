@@ -1,8 +1,8 @@
 'use server'
 
 import { refresh } from 'next/cache'
-import { requireAdmin } from '@/lib/office/auth'
-import { insertOneOffLesson } from '@/lib/office/data/lessons'
+import { requireAdmin, requireStaff } from '@/lib/office/auth'
+import { insertOneOffLesson, lessonRoster } from '@/lib/office/data/lessons'
 import { localDateTimeToIso } from '@/lib/office/time'
 import { classInput } from '@/lib/office/validation'
 import type { ActionState } from '../ActionForm'
@@ -91,4 +91,76 @@ export async function cancelUpcoming(id: string, ..._rest: [ActionState, FormDat
   if (error) return { error: 'Could not cancel the lesson. Please try again.' }
   refresh()
   return { message: 'Cancelled.' }
+}
+
+const RECORD_ERRORS: [string, string][] = [
+  ['record absence instead', 'Family cancellations of group classes are recorded as absences. Choose "Happened" and tick the student who is away.'],
+  ['forbidden', 'You can only record your own lessons.'],
+  ['lesson not found', 'Lesson not found.'],
+  ['invalid status', 'Choose whether the lesson happened or was cancelled.'],
+  ['invalid cancelled_by', 'Choose who cancelled the lesson.'],
+]
+
+/** Records a lesson as happened (with absences) or cancelled. Allowed for the lesson's tutor or an admin. */
+export async function recordLesson(id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase } = await requireStaff()
+  if (!UUID.test(id)) return { error: NOT_FOUND }
+  const status = str(form, 'status')
+  if (status !== 'happened' && status !== 'cancelled') return { error: 'Choose whether the lesson happened or was cancelled.' }
+
+  let args: Record<string, unknown>
+  if (status === 'cancelled') {
+    const by = str(form, 'cancelled_by')
+    if (by !== 'family' && by !== 'tutor' && by !== 'tt') return { error: 'Choose who cancelled the lesson.' }
+    let noticeAt: string | null = null
+    const raw = str(form, 'notice_at').trim()
+    if (raw) {
+      const t = toIso(raw)
+      if ('error' in t) return t
+      noticeAt = t.iso
+    }
+    args = { p_lesson_id: id, p_status: status, p_absent: [], p_absent_notice: {}, p_cancelled_by: by, p_notice_at: noticeAt }
+  } else {
+    const absent = [...new Set(form.getAll('absent').map(String))]
+    if (absent.some((s) => !UUID.test(s))) return { error: 'Invalid student' }
+    if (absent.length) {
+      let roster
+      try { roster = await lessonRoster(supabase, [id]) } catch { return { error: SAVE_FAIL } }
+      const ok = new Set(roster.map((r) => r.student_id))
+      if (absent.some((s) => !ok.has(s))) return { error: 'Invalid student' }
+    }
+    const notice: Record<string, string> = {}
+    for (const sid of absent) {
+      const raw = str(form, `notice_${sid}`).trim()
+      if (!raw) continue
+      const t = toIso(raw)
+      if ('error' in t) return t
+      notice[sid] = t.iso
+    }
+    args = { p_lesson_id: id, p_status: status, p_absent: absent, p_absent_notice: notice, p_cancelled_by: null, p_notice_at: null }
+  }
+
+  const { error } = await supabase.rpc('record_lesson', args)
+  if (error) {
+    const hit = RECORD_ERRORS.find(([k]) => error.message?.includes(k))
+    return { error: hit ? hit[1] : 'Could not record the lesson. Please try again.' }
+  }
+  refresh()
+  return { message: 'Recorded.' }
+}
+
+/** Admin only: replaces the computed charge and tutor-pay flags. Sets flags_overridden. */
+export async function overrideFlags(id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin()
+  if (!UUID.test(id)) return { error: NOT_FOUND }
+  const { data: rows, error: e1 } = await supabase.from('lesson_students').select('student_id').eq('lesson_id', id)
+  if (e1) return { error: SAVE_FAIL }
+  const charges: Record<string, boolean> = {}
+  for (const r of rows ?? []) charges[r.student_id as string] = form.get(`charge_${r.student_id}`) === 'on'
+  const { error } = await supabase.rpc('override_lesson_flags', {
+    p_lesson_id: id, p_pay_tutor: form.get('pay_tutor') === 'on', p_charges: charges,
+  })
+  if (error) return { error: 'Could not override the flags. Please try again.' }
+  refresh()
+  return { message: 'Flags overridden.' }
 }
