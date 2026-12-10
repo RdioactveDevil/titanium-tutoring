@@ -1,22 +1,30 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/office/auth'
+import { listClasses } from '@/lib/office/data/classes'
 import { getFamily } from '@/lib/office/data/families'
 import { formatCents } from '@/lib/office/format'
+import { adelaideDate } from '@/lib/office/time'
 import ActionForm from '../../ActionForm'
+import EnrolForm from '../../classes/EnrolForm'
 import { addOpeningBalance, addStudent, setFamilyStatus, updateFamily, updateStudent } from '../actions'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const PRICING: Record<string, string> = { per_lesson: 'Per lesson', per_term: 'Per term', hour_pack: 'Hour pack' }
 const KIND: Record<string, string> = { opening_balance: 'Opening balance', charge: 'Charge', credit: 'Credit' }
 
-export default async function FamilyPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function FamilyPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ enrol?: string | string[] }> }) {
   const { id } = await params
+  const sp = await searchParams
+  const enrolRaw = Array.isArray(sp.enrol) ? sp.enrol[0] : sp.enrol
   if (!UUID.test(id)) notFound()
   const { supabase } = await requireAdmin()
   const detail = await getFamily(supabase, id)
   if (!detail) notFound()
   const { family: f, students, enquiry, adjustments } = detail
+  const enrolStudent = students.find((s) => s.id === enrolRaw)?.id ?? ''
+  const classes = (await listClasses(supabase)).map((c) => ({ id: c.id, name: c.name }))
+  const studentOptions = students.filter((s) => s.active).map((s) => ({ id: s.id, label: [s.first_name, s.last_name].filter(Boolean).join(' ') }))
   const hasOpening = adjustments.some((a) => a.kind === 'opening_balance')
 
   return (
@@ -85,6 +93,11 @@ export default async function FamilyPage({ params }: { params: Promise<{ id: str
           </div>
         </div>
       ))}
+
+      <h2 className="office-h2">Enrol in a class</h2>
+      {studentOptions.length === 0 ? <p className="office-muted">Add an active student first.</p> : classes.length === 0 ? <p className="office-muted">No classes yet. Create one under Classes.</p> : (
+        <EnrolForm key={enrolStudent} classes={classes} students={studentOptions} today={adelaideDate(new Date().toISOString())} defaultStudentId={enrolStudent} />
+      )}
 
       <h3 className="office-h2">Add a student</h3>
       <ActionForm action={addStudent.bind(null, id)} submitLabel="Add student">

@@ -1,0 +1,189 @@
+'use server'
+
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { refresh } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { requireAdmin } from '@/lib/office/auth'
+import { insertOneOffLesson } from '@/lib/office/data/lessons'
+import { localDateTimeToIso } from '@/lib/office/time'
+import { STAGES, type Enquiry, type Stage } from '@/lib/office/types'
+import { classInput, familyInput, studentInput } from '@/lib/office/validation'
+import type { ActionState } from '../ActionForm'
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const str = (f: FormData, k: string) => String(f.get(k) ?? '')
+const firstIssue = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? 'Invalid input'
+const NOT_FOUND = 'Not found'
+const SAVE_FAIL = 'Could not save changes. Please try again.'
+const SOURCES = ['website', 'phone', 'referral', 'other'] as const
+const present = (s: string | null | undefined) => (s ?? '').trim() !== ''
+
+async function loadEnquiry(supabase: SupabaseClient, id: string): Promise<Enquiry | null> {
+  if (!UUID.test(id)) return null
+  const { data } = await supabase.from('enquiries').select('*').eq('id', id).maybeSingle()
+  return (data as Enquiry | null) ?? null
+}
+
+/**
+ * Creates (or reuses) the family and student for a card and saves each link to the card straight away,
+ * so a retry after a later failure reuses what already exists. `created` says what this call made.
+ */
+async function ensureLinks(
+  supabase: SupabaseClient, enq: Enquiry, studentFirstName: string, familyStatus: 'prospective' | 'active',
+): Promise<{ familyId: string; studentId: string; created: string[] } | { error: string }> {
+  const created: string[] = []
+  let familyId = enq.family_id
+  let studentId = enq.student_id
+
+  if (!familyId) {
+    const fam = familyInput.safeParse({ parent_name: enq.parent_name ?? '', email: enq.email ?? '', phone: enq.phone ?? '', other_contacts: '', notes: '' })
+    if (!fam.success) return { error: `The enquiry's contact details are not valid for a family record: ${firstIssue(fam.error)}` }
+    const { data, error } = await supabase.from('families').insert({ ...fam.data, status: familyStatus }).select('id').single()
+    if (error || !data) return { error: 'Could not create the family. Nothing was changed. Please try again.' }
+    familyId = data.id as string
+    created.push('the family')
+    const { error: lErr } = await supabase.from('enquiries').update({ family_id: familyId }).eq('id', enq.id)
+    if (lErr) return { error: 'The family was created but could not be linked to this card. Check the Families list before trying again.' }
+  }
+
+  if (!studentId) {
+    const name = studentFirstName.trim() || (enq.student_first_name ?? '').trim()
+    const stu = studentInput.safeParse({ first_name: name, last_name: '', year_level: enq.year_level ?? '', school: enq.school ?? '', subjects: enq.subject ?? '' })
+    if (!stu.success) return { error: `${created.length ? 'The family was created and linked to this card, but the student was not. ' : ''}${firstIssue(stu.error)}` }
+    const { data, error } = await supabase.from('students').insert({ ...stu.data, family_id: familyId }).select('id').single()
+    const done = created.length ? 'The family was created and linked to this card, but ' : ''
+    if (error || !data) return { error: `${done}${done ? 'the student could not be created' : 'Could not create the student'}. Please try again; the existing family will be reused.` }
+    studentId = data.id as string
+    created.push('the student')
+    const { error: lErr } = await supabase.from('enquiries').update({ student_id: studentId, student_first_name: enq.student_first_name ?? stu.data.first_name }).eq('id', enq.id)
+    if (lErr) return { error: `Created ${created.join(' and ')}, but the student could not be linked to this card. Check the family's page before trying again.` }
+  }
+  return { familyId, studentId, created }
+}
+
+/** Manual entry (phone call, referral). Same validity rule as the website intake: parent name plus email or phone. */
+export async function addEnquiry(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin()
+  const source = str(form, 'source')
+  if (!(SOURCES as readonly string[]).includes(source)) return { error: 'Choose a source.' }
+  const cap = (k: string, n: number) => str(form, k).trim().slice(0, n) || null
+  const row = {
+    parent_name: cap('parent_name', 120), student_first_name: cap('student_first_name', 80), year_level: cap('year_level', 40),
+    school: cap('school', 120), subject: cap('subject', 200), state: cap('state', 60), email: cap('email', 200), phone: cap('phone', 40),
+    message: cap('message', 2000), source, stage: 'new',
+  }
+  if (!row.parent_name) return { error: 'Parent name is required.' }
+  if (!row.email && !row.phone) return { error: 'Enter an email or a phone number.' }
+  const { data, error } = await supabase.from('enquiries').insert(row).select('id').single()
+  if (error || !data) return { error: 'Could not save the enquiry. Please try again.' }
+  refresh()
+  redirect(`/office/enquiries/${data.id}`)
+}
+
+/** Direct stage change for the quiet stages. Trial booked, Enrolled and Not proceeding go through their own flows. */
+export async function moveStage(id: string, stage: string): Promise<ActionState> {
+  const { supabase } = await requireAdmin()
+  if (!STAGES.some((s) => s.value === stage)) return { error: 'Invalid stage' }
+  if (stage === 'trial_booked') return { error: 'Book the trial lesson from the card to move it to Trial booked.' }
+  if (stage === 'enrolled') return { error: 'Use Enrol on the card to move it to Enrolled.' }
+  if (stage === 'not_proceeding') return { error: 'Give a reason on the card to move it to Not proceeding.' }
+  if (!UUID.test(id)) return { error: NOT_FOUND }
+  const { data, error } = await supabase.from('enquiries').update({ stage: stage as Stage }).eq('id', id).select('id')
+  if (error) return { error: SAVE_FAIL }
+  if (!data?.length) return { error: NOT_FOUND }
+  refresh()
+  return {}
+}
+
+/** Form-bound variant of moveStage for buttons on the card page. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function setStage(id: string, stage: string, ..._rest: [ActionState, FormData]): Promise<ActionState> {
+  const r = await moveStage(id, stage)
+  return r.error ? r : { message: 'Saved.' }
+}
+
+export async function addNote(id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase, staff } = await requireAdmin()
+  if (!UUID.test(id)) return { error: NOT_FOUND }
+  const body = str(form, 'body').trim()
+  if (!body) return { error: 'Write a note first.' }
+  if (body.length > 2000) return { error: 'Notes can be up to 2000 characters.' }
+  const { error } = await supabase.from('enquiry_notes').insert({ enquiry_id: id, author_id: staff.id, body })
+  if (error) return { error: error.code === '23503' ? NOT_FOUND : 'Could not save the note. Please try again.' }
+  refresh()
+  return { message: 'Note added.' }
+}
+
+export async function markNotProceeding(id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin()
+  if (!UUID.test(id)) return { error: NOT_FOUND }
+  const reason = str(form, 'reason').trim()
+  if (!reason) return { error: 'Give a reason for not proceeding.' }
+  if (reason.length > 500) return { error: 'The reason can be up to 500 characters.' }
+  const { data, error } = await supabase.from('enquiries').update({ stage: 'not_proceeding', not_proceeding_reason: reason }).eq('id', id).select('family_id')
+  if (error) return { error: SAVE_FAIL }
+  if (!data?.length) return { error: NOT_FOUND }
+  const familyId = (data[0] as { family_id: string | null }).family_id
+  if (familyId) {
+    // Active families are left alone; only a prospective one goes inactive.
+    const { error: fErr } = await supabase.from('families').update({ status: 'inactive' }).eq('id', familyId).eq('status', 'prospective')
+    if (fErr) return { error: 'The enquiry was marked Not proceeding, but its prospective family could not be set to inactive. Update it on the family page.' }
+  }
+  refresh()
+  return { message: 'Marked not proceeding.' }
+}
+
+export async function bookTrial(id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin()
+  const enq = await loadEnquiry(supabase, id)
+  if (!enq) return { error: NOT_FOUND }
+
+  let startsAt: string
+  try { startsAt = localDateTimeToIso(str(form, 'starts_at').trim()) } catch (e) { return { error: e instanceof Error ? e.message : 'Enter a valid date and time' } }
+  const base = classInput.safeParse({
+    name: 'Trial', kind: 'one_to_one', mode: str(form, 'mode'), location: str(form, 'location'), gradefarm_link: str(form, 'gradefarm_link'),
+    tutor_id: str(form, 'tutor_id'), duration_minutes: str(form, 'duration_minutes'), starts_on: '2000-01-01',
+  })
+  if (!base.success) return { error: firstIssue(base.error) }
+  if (!enq.student_id && !present(enq.student_first_name) && !present(str(form, 'student_first_name'))) return { error: "Enter the student's first name." }
+  const { data: tutor } = await supabase.from('staff').select('active').eq('id', base.data.tutor_id).maybeSingle()
+  if (!tutor?.active) return { error: 'Choose an active tutor.' }
+
+  const links = await ensureLinks(supabase, enq, str(form, 'student_first_name'), 'prospective')
+  if ('error' in links) return links
+  const madeNote = links.created.length ? `Created ${links.created.join(' and ')} and linked ${links.created.length > 1 ? 'them' : 'it'} to this card, but ` : ''
+
+  try {
+    await insertOneOffLesson(supabase, {
+      tutorId: base.data.tutor_id, startsAt, durationMinutes: base.data.duration_minutes, mode: base.data.mode,
+      location: base.data.location ?? undefined, gradefarmLink: base.data.gradefarm_link ?? undefined, studentIds: [links.studentId], isTrial: true,
+    })
+  } catch {
+    refresh()
+    return { error: `${madeNote || ''}${madeNote ? 'the' : 'The'} trial lesson could not be created. Submit again to retry; the existing family and student will be reused.` }
+  }
+  const { error } = await supabase.from('enquiries').update({ stage: 'trial_booked' }).eq('id', id)
+  refresh()
+  if (error) return { error: 'The trial lesson was booked, but the card could not be moved to Trial booked. Move it by hand; do not book the trial again.' }
+  return { message: 'Trial booked. It is on the calendar.' }
+}
+
+/** Creates or activates the family and student, marks the card Enrolled, then opens the family page with the enrol form ready. */
+export async function enrol(id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin()
+  const enq = await loadEnquiry(supabase, id)
+  if (!enq) return { error: NOT_FOUND }
+  if (!enq.student_id && !present(enq.student_first_name) && !present(str(form, 'student_first_name'))) return { error: "Enter the student's first name." }
+
+  const links = await ensureLinks(supabase, enq, str(form, 'student_first_name'), 'active')
+  if ('error' in links) return links
+  const { familyId, studentId } = links
+  const { error: fErr } = await supabase.from('families').update({ status: 'active' }).eq('id', familyId).neq('status', 'active')
+  if (fErr) return { error: 'The family and student are linked to this card, but the family could not be set to active. Please try again.' }
+  const { error: sErr } = await supabase.from('students').update({ active: true }).eq('id', studentId)
+  if (sErr) return { error: 'The family and student are linked to this card, but the student could not be activated. Please try again.' }
+  const { error } = await supabase.from('enquiries').update({ stage: 'enrolled' }).eq('id', id)
+  if (error) return { error: 'The family and student are ready, but the card could not be moved to Enrolled. Please try again.' }
+  refresh()
+  redirect(`/office/families/${familyId}?enrol=${studentId}`)
+}

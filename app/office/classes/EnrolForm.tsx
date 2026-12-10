@@ -4,14 +4,24 @@ import { useState } from 'react'
 import ActionForm from '../ActionForm'
 import { enrol } from './actions'
 
-export default function EnrolForm({ classId, students, today }: { classId: string; students: { id: string; label: string }[]; today: string }) {
+export default function EnrolForm({ classId, classes, students, today, defaultStudentId = '' }: {
+  classId?: string; classes?: { id: string; name: string }[]; students: { id: string; label: string }[]; today: string; defaultStudentId?: string
+}) {
   const [pricing, setPricing] = useState('per_lesson')
   return (
     <ActionForm action={enrol} submitLabel="Enrol student">
-      <input type="hidden" name="class_id" value={classId} />
+      {classId && <input type="hidden" name="class_id" value={classId} />}
       <div className="office-form-grid">
+        {!classId && (
+          <label>Class
+            <select name="class_id" defaultValue="" required>
+              <option value="" disabled>Choose a class</option>
+              {(classes ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+        )}
         <label>Student
-          <select name="student_id" defaultValue="" required>
+          <select name="student_id" defaultValue={defaultStudentId} required>
             <option value="" disabled>Choose a student</option>
             {students.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>

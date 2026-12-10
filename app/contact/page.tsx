@@ -13,23 +13,28 @@ export default function Contact() {
     setFormStatus('submitting')
     const form = e.currentTarget
     const data = new FormData(form)
-    try {
-      const res = await fetch('https://formspree.io/f/mjgjorqe', {
+    const [formspree, intake] = await Promise.allSettled([
+      fetch('https://formspree.io/f/mjgjorqe', {
         method: 'POST',
         body: data,
         headers: { Accept: 'application/json' },
-      })
-      if (res.ok) {
-        router.push('/contact/thank-you')
-      } else {
-        const text = await res.text().catch(() => '')
-        let body: unknown = {}
-        try { body = JSON.parse(text) } catch { body = { _raw: text } }
-        console.error('Formspree submission failed', res.status, body)
-        setFormStatus('error')
-      }
-    } catch (err) {
-      console.error('Formspree fetch threw an exception', err)
+      }),
+      fetch('/api/enquiries', { method: 'POST', body: data }),
+    ])
+    if (formspree.status === 'fulfilled' && !formspree.value.ok) {
+      const text = await formspree.value.text().catch(() => '')
+      let body: unknown = {}
+      try { body = JSON.parse(text) } catch { body = { _raw: text } }
+      console.error('Formspree submission failed', formspree.value.status, body)
+    } else if (formspree.status === 'rejected') {
+      console.error('Formspree fetch threw an exception', formspree.reason)
+    }
+    if (intake.status === 'fulfilled' && !intake.value.ok) console.error('Enquiry intake failed', intake.value.status)
+    else if (intake.status === 'rejected') console.error('Enquiry intake fetch threw an exception')
+    const ok = (r: PromiseSettledResult<Response>) => r.status === 'fulfilled' && r.value.ok
+    if (ok(formspree) || ok(intake)) {
+      router.push('/contact/thank-you')
+    } else {
       setFormStatus('error')
     }
   }
@@ -293,6 +298,15 @@ export default function Contact() {
                     <label>Parent Name</label>
                     <input type="text" name="name" placeholder="Your name" required />
                   </div>
+                  <div className="form-group">
+                    <label>Student&apos;s First Name</label>
+                    <input type="text" name="student_first_name" placeholder="Optional" />
+                  </div>
+                </div>
+                <div style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }} aria-hidden="true">
+                  <label>Company<input type="text" name="company" tabIndex={-1} autoComplete="off" /></label>
+                </div>
+                <div className="form-row">
                   <div className="form-group">
                     <label>Student Year Level</label>
                     <select name="year" required>
