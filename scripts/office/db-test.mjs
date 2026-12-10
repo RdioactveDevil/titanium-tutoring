@@ -83,8 +83,8 @@ async function main() {
 
     for (const file of sqlFiles(path.join(root, "supabase/tests/office"), /^[0-9].*\.sql$/)) {
       const name = path.basename(file);
-      const sql = expandIncludes(fs.readFileSync(file, "utf8"));
       try {
+        const sql = expandIncludes(fs.readFileSync(file, "utf8"));
         await client.query("begin");
         await client.query(sql);
         console.log(`${name} ok`);
