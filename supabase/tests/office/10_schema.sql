@@ -17,9 +17,9 @@ do $$ begin
   end if;
 end $$;
 
+-- The signup gate (later migration) creates the staff row from the invite.
+insert into staff_invites (email, role, full_name) values ('tutor@example.com', 'tutor', 'Test Tutor');
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'tutor@example.com');
-insert into staff (id, role, full_name, email)
-  values ('00000000-0000-0000-0000-0000000000a1', 'tutor', 'Test Tutor', 'tutor@example.com');
 insert into families (id, parent_name) values ('00000000-0000-0000-0000-0000000000f1', 'Pat Parent');
 insert into students (id, family_id, first_name)
   values ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000f1', 'Sam');
