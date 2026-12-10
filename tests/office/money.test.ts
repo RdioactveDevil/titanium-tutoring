@@ -167,7 +167,7 @@ describe("per term", () => {
     expect(vals[0].valueCents).toBe(0);
   });
 
-  it("per-lesson lessons do not add ledger entries for per-term families", () => {
+  it("per-term families get no per-lesson ledger entries; charged is the term fee only", () => {
     const { lessons, lessonStudents } = tenLessons();
     const led = familyLedger(fixture({ ...base, lessons, lessonStudents }), "f1");
     expect(led.entries.filter((e) => e.kind === "lesson")).toHaveLength(0);
@@ -217,6 +217,27 @@ describe("hour pack", () => {
     const two = { ...one, hourPacks: [pack("pa", "2027-01-01", 1, 10000), pack("pb", "2027-03-10", 5, 40000)] };
     expect(hoursLeft(two).get("s1")).toBe(4);
     expect(lessonStudentValues(two)[0].valueCents).toBe(10000 + 8000);
+  });
+
+  it("hoursLeft has no float residue: 2.5h minus three 50-min lessons is exactly 0; 1h minus three 20-min is exactly 0", () => {
+    const a = fixture({ enrolments: [hp], hourPacks: [pack("pa", "2027-01-01", 2.5, 25000)], ...mk(3, 50) });
+    expect(hoursLeft(a).get("s1")).toBe(0);
+    const b = fixture({ enrolments: [hp], hourPacks: [pack("pa", "2027-01-01", 1, 10000)], ...mk(3, 20) });
+    expect(hoursLeft(b).get("s1")).toBe(0);
+  });
+
+  it("carry-over pack adds no ledger charge but still values lessons and counts hours", () => {
+    const input = fixture({
+      enrolments: [hp],
+      hourPacks: [{ ...pack("pa", "2027-01-05", 10, 60000), is_carry_over: true }],
+      adjustments: [adj("a1", "2027-01-01", "opening_balance", 5000)],
+      ...mk(1, 60),
+    });
+    const led = familyLedger(input, "f1");
+    expect(led.entries.some((e) => e.kind === "hour_pack")).toBe(false);
+    expect(led.owingCents).toBe(5000);
+    expect(lessonStudentValues(input)[0].valueCents).toBe(6000);
+    expect(hoursLeft(input).get("s1")).toBe(9);
   });
 
   it("pack-less student: value 0, hours -1.5, no NaN", () => {
@@ -292,6 +313,16 @@ describe("tutor pay", () => {
     expect(rows).toEqual([
       { key: "t1", valueCents: 21000, tutorCostCents: Math.round(6000 * 1.12) + Math.round(7500 * 1.12), worthCents: 21000 - 6720 - 8400 },
     ]);
+  });
+
+  it("on-costs round exactly: pay 1290 at 15% -> 1484 (1483.5), not 1483", () => {
+    const i = fixture({
+      rates: [{ id: "r1", tutor_id: "t1", hourly_cents: 1290, effective_from: "2027-01-01", created_at: NOW }],
+      staff: [{ id: "t1", on_costs_pct: 15 }],
+      lessons: [lesson("l1", "2027-03-02T00:30:00Z")],
+      lessonStudents: [ls("l1", true)],
+    });
+    expect(worth(i, "tutor", "2027-03-01", "2027-03-31")[0].tutorCostCents).toBe(1484);
   });
 
   it("range is inclusive in Adelaide dates", () => {

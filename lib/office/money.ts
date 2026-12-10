@@ -175,6 +175,8 @@ export function hoursLeft(input: MoneyInput): Map<string, number> {
   for (const v of lessonStudentValues(input)) {
     if (v.pricing === "hour_pack") left.set(v.studentId, (left.get(v.studentId) ?? 0) - v.hoursUsed);
   }
+  // Round to 2dp (matches hours numeric(6,2)); `|| 0` avoids -0.
+  for (const [k, v] of left) left.set(k, Math.round(v * 100) / 100 || 0);
   return left;
 }
 
@@ -213,7 +215,8 @@ export function familyLedger(
   }
 
   for (const p of input.hourPacks) {
-    if (!studentIds.has(p.student_id)) continue;
+    // Carry-over packs are already covered by the opening balance.
+    if (!studentIds.has(p.student_id) || p.is_carry_over) continue;
     entries.push({ date: p.sold_on, kind: "hour_pack", amountCents: p.price_cents, label: `${p.hours}h pack`, refId: p.id });
   }
 
@@ -309,7 +312,7 @@ export function worth(input: MoneyInput, groupBy: WorthKey, from: string, to: st
 
   for (const l of input.lessons) {
     if (l.pay_tutor !== true || !inRange(l)) continue;
-    const cost = Math.round(lessonPay(input, l) * (1 + (onCosts.get(l.tutor_id) ?? 0) / 100));
+    const cost = Math.round((lessonPay(input, l) * (100 + (onCosts.get(l.tutor_id) ?? 0))) / 100);
     if (groupBy !== "student") {
       add(keyOf(l), 0, cost);
       continue;
