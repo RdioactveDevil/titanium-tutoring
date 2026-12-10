@@ -323,6 +323,32 @@ Each online class (and a single lesson, as an override) has an optional
 "GradeFarm link" field, shown to the tutor on the lesson. Nothing is sent to
 or read from GradeFarm in this project.
 
+## Database (owner's decision)
+
+A **new Supabase project on the free plan**, in the owner's existing Supabase
+organisation ("Titanium Tutoring", also on the free plan). It's separate
+from GradeFarm's project (`sace-platform`): no shared tables, and no shared
+auth users. If GradeFarm is ever sold, its project can be transferred to
+another organisation without touching TT. It provides Postgres, auth, and
+private file storage for receipts.
+
+Free-plan limits and how the design handles them:
+
+- **No backups you can download:** TT runs its own **automatic weekly backup**
+  (a full database dump) to a private location outside Supabase. Families'
+  and money records must survive a mistake or an outage. Where it's stored
+  is the builder's call, but it must be private and must not be a public
+  repo.
+- **The project pauses after about 7 days of low activity:** daily use keeps
+  it awake. In long school holidays the owner gets a warning email a week
+  before, and opening the back office is enough to prevent the pause.
+  Moving to the paid plan later is a settings change, not a rebuild.
+- **Size limits** (database and file storage): plenty for years of records.
+  Receipt photos are resized before upload.
+- **Login emails:** Supabase's built-in email sender is heavily rate-limited,
+  so tutor invites and login emails go through a real sender (GradeFarm
+  already uses Resend; a separate TT sender is fine).
+
 ## Decided by the owner
 
 The TT/GradeFarm split and the build order. Follow-up left out. Who can
@@ -355,10 +381,6 @@ today, so build a simple tracker.
 
 ## Left to the builder
 
-- Database and auth provider. Suggested: a **new, separate** Supabase project
-  for TT (Postgres, auth and private file storage; the owner already uses
-  Supabase for GradeFarm). It must not be GradeFarm's project. Creating it may
-  have a cost; confirm with the owner.
 - URL structure for the back office, component and calendar libraries,
   visual design within the site's existing look (`app/globals.css`).
 - Login method (magic link, or email and password).
