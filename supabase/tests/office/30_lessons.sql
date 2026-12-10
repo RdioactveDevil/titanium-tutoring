@@ -17,7 +17,9 @@ insert into classes (id, name, tutor_id, mode, weekday, start_time, duration_min
   ('00000000-0000-0000-0000-0000000000c2', 'Dst', '00000000-0000-0000-0000-0000000000a1', 'online', 4, '16:00', 60, '2027-04-01', '2027-04-15'),
   ('00000000-0000-0000-0000-0000000000c3', 'Resched', '00000000-0000-0000-0000-0000000000a1', 'in_person', 4, '16:00', 60, '2027-02-04', '2027-03-18'),
   ('00000000-0000-0000-0000-0000000000c4', 'Enrol', '00000000-0000-0000-0000-0000000000a1', 'online', 4, '16:00', 60, '2027-02-04', '2027-03-04'),
-  ('00000000-0000-0000-0000-0000000000c5', 'Tutor', '00000000-0000-0000-0000-0000000000a1', 'online', 4, '16:00', 60, '2027-02-04', '2027-03-18');
+  ('00000000-0000-0000-0000-0000000000c7', 'PastEnrol', '00000000-0000-0000-0000-0000000000a1', 'online', 4, '16:00', 60, '2027-02-04', '2027-03-04'),
+  ('00000000-0000-0000-0000-0000000000c5', 'Tutor', '00000000-0000-0000-0000-0000000000a1', 'online', 4, '16:00', 60, '2027-02-04', '2027-03-18'),
+  ('00000000-0000-0000-0000-0000000000c6', 'Open', '00000000-0000-0000-0000-0000000000a1', 'online', 4, '16:00', 60, '2027-02-04', null);
 
 select office_test.login('00000000-0000-0000-0000-0000000000a0');
 
@@ -43,7 +45,7 @@ do $$ declare n int; begin
       and (starts_at at time zone 'Australia/Adelaide')::time <> '16:00') then
     raise exception 'dst: local time drifted';
   end if;
-  if (select count(distinct starts_at::time) from lessons where class_id = '00000000-0000-0000-0000-0000000000c2') < 2 then
+  if (select count(distinct (starts_at at time zone 'UTC')::time) from lessons where class_id = '00000000-0000-0000-0000-0000000000c2') < 2 then
     raise exception 'dst: expected UTC time to shift across the change';
   end if;
 end $$;
@@ -126,6 +128,32 @@ do $$ begin
   end if;
 end $$;
 
+-- past_unrecorded_keeps_students
+do $$ begin
+  perform public.sync_class_lessons('00000000-0000-0000-0000-0000000000c7', null, '2027-01-01 00:00+10:30');
+end $$;
+reset role;
+insert into enrolments (student_id, class_id, starts_on)
+  values ('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000c7', '2027-01-01');
+select office_test.login('00000000-0000-0000-0000-0000000000a0');
+do $$ begin
+  perform public.sync_class_lessons('00000000-0000-0000-0000-0000000000c7', null, '2027-01-01 00:00+10:30');
+end $$;
+reset role;
+update enrolments set ends_on = '2027-02-09' where class_id = '00000000-0000-0000-0000-0000000000c7';
+select office_test.login('00000000-0000-0000-0000-0000000000a0');
+do $$ begin
+  perform public.sync_class_lessons('00000000-0000-0000-0000-0000000000c7', null, '2027-02-18 00:00+10:30');
+  if not exists (select 1 from lesson_students ls join lessons l on l.id = ls.lesson_id
+      where l.class_id = '00000000-0000-0000-0000-0000000000c7' and l.scheduled_for = '2027-02-11 16:00+10:30') then
+    raise exception 'past: past unrecorded lesson lost the student';
+  end if;
+  if exists (select 1 from lesson_students ls join lessons l on l.id = ls.lesson_id
+      where l.class_id = '00000000-0000-0000-0000-0000000000c7' and l.scheduled_for >= '2027-02-18 16:00+10:30') then
+    raise exception 'past: future lessons kept the student';
+  end if;
+end $$;
+
 -- tutor_cannot_delete
 do $$ begin
   perform public.sync_class_lessons('00000000-0000-0000-0000-0000000000c5', null, '2027-01-01 00:00+10:30');
@@ -148,6 +176,16 @@ do $$ begin
   if (select count(*) from lessons where class_id = '00000000-0000-0000-0000-0000000000c5'
       and extract(dow from scheduled_for at time zone 'Australia/Adelaide') = 5) <> 6 then
     raise exception 'tutor: ensure did not insert Friday lessons';
+  end if;
+end $$;
+-- horizon is clamped for tutors
+do $$ begin
+  perform public.ensure_lessons_through('2099-01-01', '2027-01-01 00:00+10:30');
+  if not exists (select 1 from lessons where class_id = '00000000-0000-0000-0000-0000000000c6') then
+    raise exception 'horizon: nothing generated';
+  end if;
+  if exists (select 1 from lessons where (scheduled_for at time zone 'Australia/Adelaide')::date > date '2028-01-01') then
+    raise exception 'horizon: lesson beyond today + 365';
   end if;
 end $$;
 select office_test.as_anon();

@@ -21,7 +21,8 @@ begin
       select ((d::date + c.start_time) at time zone 'Australia/Adelaide') as slot
       from generate_series(
         greatest(c.starts_on, v_today)::timestamp,
-        least(coalesce(c.ends_on, date '9999-12-31'), coalesce(p_until, v_today + 182))::timestamp,
+        least(coalesce(c.ends_on, date '9999-12-31'),
+              least(coalesce(p_until, v_today + 182), v_today + 365))::timestamp,
         interval '1 day') as d
       where extract(dow from d) = c.weekday
     ) s
@@ -44,6 +45,7 @@ begin
   using public.lessons l
   where ls.lesson_id = l.id
     and l.class_id = c.id and l.status = 'scheduled' and l.recorded_at is null
+    and l.starts_at > p_now
     and not exists (
       select 1 from public.enrolments e
       where e.class_id = l.class_id and e.student_id = ls.student_id
