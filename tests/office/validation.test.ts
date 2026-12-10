@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centsFromDollars, dateYmd, rateInput, settingsInput, termInput, tutorInput } from "../../lib/office/validation";
+import { centsFromDollars, dateYmd, familyInput, rateInput, studentInput, settingsInput, termInput, tutorInput } from "../../lib/office/validation";
 
 describe("centsFromDollars", () => {
   it("parses dollars to integer cents", () => {
@@ -93,5 +93,27 @@ describe("fix round 1: blanks, caps, zero", () => {
   it("parses -0 as +0", () => {
     expect(Object.is(centsFromDollars().parse("-0"), 0)).toBe(true);
     expect(Object.is(centsFromDollars({ allowNegative: true }).parse("-0.00"), 0)).toBe(true);
+  });
+});
+
+describe("familyInput / studentInput", () => {
+  it("requires parent_name", () => {
+    expect(familyInput.safeParse({ parent_name: "" }).success).toBe(false);
+    expect(familyInput.safeParse({ parent_name: "   " }).success).toBe(false);
+    expect(familyInput.safeParse({}).success).toBe(false);
+  });
+  it("trims and nulls empty optional fields", () => {
+    const f = familyInput.parse({ parent_name: " Mai Nguyen ", email: "", phone: "  ", other_contacts: "", notes: " hi " });
+    expect(f).toEqual({ parent_name: "Mai Nguyen", email: null, phone: null, other_contacts: null, notes: "hi" });
+  });
+  it("validates email when present", () => {
+    expect(familyInput.safeParse({ parent_name: "A", email: "nope" }).success).toBe(false);
+    expect(familyInput.parse({ parent_name: "A", email: " A@B.invalid " }).email).toBe("a@b.invalid");
+  });
+  it("requires first_name and nulls empty optionals", () => {
+    expect(studentInput.safeParse({ first_name: " " }).success).toBe(false);
+    expect(studentInput.parse({ first_name: " Lee ", last_name: "", year_level: "Year 9", school: "", subjects: " " })).toEqual({
+      first_name: "Lee", last_name: null, year_level: "Year 9", school: null, subjects: null,
+    });
   });
 });

@@ -78,3 +78,29 @@ export const settingsInput = z.object({
 });
 
 export const categoryInput = z.string().trim().min(1, "Category name is required").max(80);
+
+/** Optional text: trimmed, empty becomes null. Missing key also becomes null. */
+const optText = (max: number) =>
+  z.string().trim().max(max).optional().transform((s) => (s === undefined || s === "" ? null : s));
+
+export const familyInput = z.object({
+  parent_name: z.string().trim().min(1, "Parent name is required").max(120),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .optional()
+    .transform((s) => (s === undefined || s === "" ? null : s))
+    .pipe(z.email("Enter a valid email address").nullable()),
+  phone: optText(40),
+  other_contacts: optText(500),
+  notes: optText(2000),
+});
+
+export const studentInput = z.object({
+  first_name: z.string().trim().min(1, "First name is required").max(80),
+  last_name: optText(80),
+  year_level: optText(40),
+  school: optText(120),
+  subjects: optText(200),
+});

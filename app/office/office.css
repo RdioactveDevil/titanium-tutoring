@@ -46,3 +46,10 @@
 .office-badge-off{color:var(--ink-3);background:var(--paper)}
 .office-swatch{display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid var(--rule-strong);vertical-align:middle}
 .office-list{margin:0 0 var(--sp-3);padding-left:var(--sp-5)}
+.office-form-grid textarea,.office-form-grid select,.office-filter input,.office-filter select{font:inherit;font-size:16px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--rule-strong);border-radius:4px;box-sizing:border-box;width:100%}
+.office-form-grid .office-wide{grid-column:1/-1}
+.office-filter{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.office-filter label{display:flex;flex-direction:column;gap:var(--sp-1);font-size:14px;color:var(--ink-2)}
+.office-filter input{min-width:240px}
+.office-subcard{margin-bottom:var(--sp-4)}
+.office-subcard h3{color:var(--navy);font-size:var(--fs-h3);margin:var(--sp-4) 0 var(--sp-2)}
