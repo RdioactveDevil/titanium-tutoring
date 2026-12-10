@@ -56,11 +56,20 @@ export async function updateClass(id: string, _prev: ActionState, form: FormData
   if (error) return { error: error.code === '23503' ? 'That tutor does not exist.' : SAVE_FAIL }
   if (!data?.length) return { error: NOT_FOUND }
 
+  // Class edits reach future, unrecorded lessons only; past and recorded lessons never change.
+  const nowIso = new Date().toISOString()
+  const { error: pErr } = await supabase.from('lessons').update({
+    duration_minutes: parsed.data.duration_minutes, mode: parsed.data.mode,
+    location: parsed.data.location, gradefarm_link: parsed.data.gradefarm_link,
+  }).eq('class_id', id).eq('status', 'scheduled').is('recorded_at', null).gt('starts_at', nowIso)
+  if (pErr) return { error: 'Saved, but upcoming lessons could not be updated with the new details.' }
+
   // A changed class tutor takes over future lessons that were still with the old tutor (covers are left alone).
   if (before.tutor_id !== parsed.data.tutor_id) {
-    await supabase.from('lessons').update({ tutor_id: parsed.data.tutor_id })
+    const { error: tErr } = await supabase.from('lessons').update({ tutor_id: parsed.data.tutor_id })
       .eq('class_id', id).eq('tutor_id', before.tutor_id).eq('status', 'scheduled').is('recorded_at', null)
-      .gt('starts_at', new Date().toISOString())
+      .gt('starts_at', nowIso)
+    if (tErr) return { error: 'Saved, but upcoming lessons could not be moved to the new tutor.' }
   }
   if (!before.archived && !(await syncLessons(supabase, id))) return { error: SYNC_FAIL }
   refresh()
@@ -122,8 +131,9 @@ export async function endEnrolment(id: string, _prev: ActionState, form: FormDat
   const { data: e } = await supabase.from('enrolments').select('class_id, starts_on').eq('id', id).maybeSingle()
   if (!e) return { error: NOT_FOUND }
   if (ends.data < e.starts_on) return { error: `End date must be on or after the start date (${e.starts_on}).` }
-  const { error } = await supabase.from('enrolments').update({ ends_on: ends.data }).eq('id', id)
+  const { data: upd, error } = await supabase.from('enrolments').update({ ends_on: ends.data }).eq('id', id).select('id')
   if (error) return { error: error.code === '23514' ? 'End date must be on or after the start date.' : SAVE_FAIL }
+  if (!upd?.length) return { error: NOT_FOUND }
   if (!(await isArchived(supabase, e.class_id)) && !(await syncLessons(supabase, e.class_id))) return { error: SYNC_FAIL }
   refresh()
   return { message: `Ends ${ends.data}.` }
