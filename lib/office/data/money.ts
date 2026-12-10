@@ -51,3 +51,25 @@ export async function loadLowHoursThreshold(supabase: SupabaseClient): Promise<n
   if (error) throw error;
   return Number((data as Pick<Settings, "low_hours_threshold">).low_hours_threshold);
 }
+
+/**
+ * Builds a MoneyInput from only what a tutor may read (their own lessons, rates and staff row).
+ * Every other array is empty. Throws on any query error.
+ */
+export async function loadTutorPayInput(supabase: SupabaseClient, tutorId: string, today: string = adelaideDate(new Date().toISOString())): Promise<MoneyInput> {
+  const [lessons, rates, staff] = await Promise.all([
+    supabase.from("lessons").select("id, class_id, tutor_id, starts_at, duration_minutes, status, pay_tutor, is_trial").eq("tutor_id", tutorId).order("id"),
+    supabase.from("tutor_rates").select("id, tutor_id, hourly_cents, effective_from, created_at").eq("tutor_id", tutorId).order("id"),
+    supabase.from("staff").select("id, on_costs_pct").eq("id", tutorId),
+  ]);
+  if (lessons.error) throw lessons.error;
+  if (rates.error) throw rates.error;
+  if (staff.error) throw staff.error;
+  return {
+    today, gstRegistered: false, students: [], classes: [], enrolments: [], terms: [], termFees: [],
+    lessons: (lessons.data ?? []) as MoneyInput["lessons"],
+    lessonStudents: [], hourPacks: [], payments: [], adjustments: [],
+    rates: (rates.data ?? []) as TutorRate[],
+    staff: (staff.data ?? []) as MoneyInput["staff"],
+  };
+}
