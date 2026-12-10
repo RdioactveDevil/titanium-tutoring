@@ -42,6 +42,7 @@ export default function Footer() {
           <Link href="/results">In the News</Link>
           <Link href="/contact">Get in Touch</Link>
           <a href="https://www.gradefarm.com.au" target="_blank" rel="noopener noreferrer" style={{ marginTop: 8 }}>GradeFarm ↗</a>
+          <Link href="/office/login">Staff login</Link>
         </div>
         <div className="footer-col">
           <span className="footer-col-title">Contact</span>

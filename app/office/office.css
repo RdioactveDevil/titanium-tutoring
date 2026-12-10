@@ -1,0 +1,22 @@
+.office{min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--font-body)}
+.office-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-4);padding:var(--sp-2) var(--sp-4);background:var(--navy);color:var(--white)}
+.office-brand{font-family:var(--font-display);letter-spacing:.04em;color:var(--gold)}
+.office-links{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);flex:1 1 auto;min-width:0}
+.office-links a{color:var(--white);text-decoration:none;padding:var(--sp-1) var(--sp-2);border-radius:4px;font-size:15px}
+.office-links a:hover{background:var(--navy-700);color:var(--gold-600)}
+.office-signout{display:flex;align-items:center;gap:var(--sp-2);margin-left:auto}
+.office-who{font-size:14px;opacity:.8}
+.office-signout button{background:transparent;color:var(--white);border:1px solid var(--gold-600);border-radius:4px;padding:var(--sp-1) var(--sp-3);cursor:pointer;font:inherit;font-size:14px}
+.office-body{max-width:var(--content-max);margin:0 auto;padding:var(--sp-6) var(--sp-4)}
+.office-body h1{color:var(--navy);font-size:var(--fs-h2);margin-bottom:var(--sp-4)}
+.office-auth{display:flex;justify-content:center;padding:var(--sp-8) 0}
+.office-card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:var(--sp-4);background:var(--white);padding:var(--sp-6);border-radius:8px;box-shadow:var(--shadow-card)}
+.office-card h1{margin:0;font-size:var(--fs-h3)}
+.office-card label{display:flex;flex-direction:column;gap:var(--sp-1);font-size:14px;color:var(--ink-2)}
+.office-card input{font:inherit;font-size:16px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--rule-strong);border-radius:4px;width:100%;box-sizing:border-box}
+.office-card button{background:var(--navy);color:var(--white);border:0;border-radius:4px;padding:var(--sp-3);font:inherit;cursor:pointer}
+.office-card button:disabled{opacity:.6}
+.office-card a{color:var(--navy)}
+.office-muted{color:var(--ink-3);font-size:14px;margin:0}
+.office-alert{color:var(--danger);font-size:14px;margin:0}
+.office-ok{color:var(--success);font-size:14px;margin:0}
