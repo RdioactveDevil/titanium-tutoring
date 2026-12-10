@@ -20,3 +20,29 @@
 .office-muted{color:var(--ink-3);font-size:14px;margin:0}
 .office-alert{color:var(--danger);font-size:14px;margin:0}
 .office-ok{color:var(--success);font-size:14px;margin:0}
+.office-h2{color:var(--navy);font-size:var(--fs-h3);margin:var(--sp-6) 0 var(--sp-3)}
+.office-table-wrap{overflow-x:auto;background:var(--white);border-radius:8px;box-shadow:var(--shadow-card);margin-bottom:var(--sp-4)}
+.office-table{width:100%;border-collapse:collapse;font-size:15px}
+.office-table th{text-align:left;font-size:13px;color:var(--ink-3);font-weight:600;padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--rule-strong)}
+.office-table td{padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--rule-strong);vertical-align:middle}
+.office-table tr:last-child td{border-bottom:0}
+.office-table a{color:var(--navy)}
+.office-form{display:flex;flex-direction:column;gap:var(--sp-3);background:var(--white);padding:var(--sp-4);border-radius:8px;box-shadow:var(--shadow-card);max-width:720px}
+.office-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-3)}
+.office-form-grid label{display:flex;flex-direction:column;gap:var(--sp-1);font-size:14px;color:var(--ink-2)}
+.office-form-grid input{font:inherit;font-size:16px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--rule-strong);border-radius:4px;box-sizing:border-box;width:100%}
+.office-form-grid input[type=color]{padding:2px;height:40px}
+.office-form-grid label.office-check{flex-direction:row;align-items:center;gap:var(--sp-2)}
+.office-form-grid label.office-check input{width:auto}
+.office-form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3)}
+.office-btn{background:var(--navy);color:var(--white);border:1px solid var(--navy);border-radius:4px;padding:var(--sp-2) var(--sp-4);font:inherit;font-size:15px;cursor:pointer}
+.office-btn:hover{background:var(--navy-700)}
+.office-btn:disabled{opacity:.6;cursor:default}
+.office-btn-ghost{background:transparent;color:var(--navy)}
+.office-btn-ghost:hover{background:var(--paper)}
+.office-btn-danger{background:var(--danger);border-color:var(--danger)}
+.office-badge{display:inline-block;font-size:12px;padding:2px var(--sp-2);border-radius:999px;border:1px solid var(--rule-strong);color:var(--ink-2)}
+.office-badge-ok{color:var(--success);border-color:var(--success)}
+.office-badge-off{color:var(--ink-3);background:var(--paper)}
+.office-swatch{display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid var(--rule-strong);vertical-align:middle}
+.office-list{margin:0 0 var(--sp-3);padding-left:var(--sp-5)}
