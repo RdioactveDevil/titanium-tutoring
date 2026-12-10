@@ -4,14 +4,16 @@ import { requireAdmin } from '@/lib/office/auth'
 import { listClasses } from '@/lib/office/data/classes'
 import { getFamily } from '@/lib/office/data/families'
 import { formatCents } from '@/lib/office/format'
+import { loadLowHoursThreshold, loadMoneyInput } from '@/lib/office/data/money'
+import { familyLedger, hoursLeft } from '@/lib/office/money'
 import { adelaideDate } from '@/lib/office/time'
 import ActionForm from '../../ActionForm'
 import EnrolForm from '../../classes/EnrolForm'
-import { addOpeningBalance, addStudent, setFamilyStatus, updateFamily, updateStudent } from '../actions'
+import MoneyPanel, { type MoneyStudent } from './MoneyPanel'
+import { addStudent, setFamilyStatus, updateFamily, updateStudent } from '../actions'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const PRICING: Record<string, string> = { per_lesson: 'Per lesson', per_term: 'Per term', hour_pack: 'Hour pack' }
-const KIND: Record<string, string> = { opening_balance: 'Opening balance', charge: 'Charge', credit: 'Credit' }
 
 export default async function FamilyPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ enrol?: string | string[] }> }) {
   const { id } = await params
@@ -25,6 +27,26 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
   const enrolStudent = students.find((s) => s.id === enrolRaw)?.id ?? ''
   const classes = (await listClasses(supabase)).map((c) => ({ id: c.id, name: c.name }))
   const studentOptions = students.filter((s) => s.active).map((s) => ({ id: s.id, label: [s.first_name, s.last_name].filter(Boolean).join(' ') }))
+  const today = adelaideDate(new Date().toISOString())
+  let money: { ledger: ReturnType<typeof familyLedger>; students: MoneyStudent[]; lowHours: number } | null = null
+  try {
+    const [input, lowHours] = await Promise.all([loadMoneyInput(supabase, today), loadLowHoursThreshold(supabase)])
+    const hours = hoursLeft(input)
+    const packStudents = new Set(input.hourPacks.map((p) => p.student_id))
+    money = {
+      ledger: familyLedger(input, id),
+      lowHours,
+      students: students.map((s) => ({
+        id: s.id,
+        name: [s.first_name, s.last_name].filter(Boolean).join(' '),
+        active: s.active,
+        hoursLeft: hours.get(s.id) ?? 0,
+        showHours: packStudents.has(s.id) || s.enrolments.some((e) => e.pricing === 'hour_pack'),
+      })),
+    }
+  } catch (e) {
+    console.error('family money load failed', e)
+  }
   const hasOpening = adjustments.some((a) => a.kind === 'opening_balance')
 
   return (
@@ -96,7 +118,7 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
 
       <h2 className="office-h2">Enrol in a class</h2>
       {studentOptions.length === 0 ? <p className="office-muted">Add an active student first.</p> : classes.length === 0 ? <p className="office-muted">No classes yet. Create one under Classes.</p> : (
-        <EnrolForm key={enrolStudent} classes={classes} students={studentOptions} today={adelaideDate(new Date().toISOString())} defaultStudentId={enrolStudent} />
+        <EnrolForm key={enrolStudent} classes={classes} students={studentOptions} today={today} defaultStudentId={enrolStudent} />
       )}
 
       <h3 className="office-h2">Add a student</h3>
@@ -110,27 +132,14 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
         </div>
       </ActionForm>
 
-      <h2 className="office-h2">Money</h2>
-      <p className="office-muted">Balance, payments and charges arrive in a later update.</p>
-      <div className="office-table-wrap" style={{ marginTop: 12 }}>
-        <table className="office-table">
-          <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Note</th></tr></thead>
-          <tbody>
-            {adjustments.length === 0 && <tr><td colSpan={4} className="office-muted">No adjustments yet.</td></tr>}
-            {adjustments.map((a) => (
-              <tr key={a.id}><td>{a.on_date}</td><td>{KIND[a.kind]}</td><td>{formatCents(a.amount_cents)}</td><td>{a.note ?? ''}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <h3 className="office-h2">Opening balance</h3>
-      <p className="office-muted">{hasOpening ? 'This family already has an opening balance; add a charge or credit instead.' : 'Amount owed at go-live, in dollars. Use a negative amount if the family is in credit. Can only be set once.'}</p>
-      <ActionForm action={addOpeningBalance.bind(null, id)} submitLabel="Add opening balance">
-        <div className="office-form-grid">
-          <label>Amount ($)<input name="amount" inputMode="decimal" placeholder="150.00" required /></label>
-          <label>Note<input name="note" /></label>
-        </div>
-      </ActionForm>
+      {money ? (
+        <MoneyPanel familyId={id} ledger={money.ledger} students={money.students} lowHours={money.lowHours} hasOpening={hasOpening} today={today} />
+      ) : (
+        <>
+          <h2 className="office-h2">Money</h2>
+          <p className="office-alert" role="alert">Could not load the money figures. Please reload; nothing is shown rather than a wrong balance.</p>
+        </>
+      )}
     </>
   )
 }

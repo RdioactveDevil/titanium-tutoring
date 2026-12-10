@@ -172,3 +172,39 @@ export const enrolInput = z
     }
     return { ...rest, rate_cents: null as number | null, term_fee_cents: c.data as number | null };
   });
+
+export const PAYMENT_METHODS = ["bank_transfer", "cash", "card", "other"] as const;
+
+export const paymentInput = z
+  .object({
+    received_on: dateYmd,
+    dollars: centsFromDollars().refine((c) => c > 0, "Payment must be greater than $0"),
+    method: z.enum(PAYMENT_METHODS, { error: "Choose a payment method" }),
+    reference: optText(200),
+    note: optText(500),
+  })
+  .transform(({ dollars, ...rest }) => ({ ...rest, amount_cents: dollars }));
+
+export const packInput = z
+  .object({
+    sold_on: dateYmd,
+    hours: numField("Hours").pipe(
+      z
+        .number()
+        .gt(0, "Hours must be greater than 0")
+        .max(9999.99, "Hours must be at most 9999.99")
+        .refine((h) => Math.abs(h * 100 - Math.round(h * 100)) < 1e-6, "Hours can have at most 2 decimal places"),
+    ),
+    dollars: centsFromDollars(),
+    note: optText(500),
+  })
+  .transform(({ dollars, hours, ...rest }) => ({ ...rest, hours: Math.round(hours * 100) / 100, price_cents: dollars }));
+
+export const adjustmentInput = z
+  .object({
+    on_date: dateYmd,
+    kind: z.enum(["charge", "credit"], { error: "Choose charge or credit" }),
+    dollars: centsFromDollars().refine((c) => c > 0, "Amount must be greater than $0"),
+    note: z.string().trim().min(1, "A note is required").max(500),
+  })
+  .transform(({ dollars, kind, ...rest }) => ({ ...rest, kind, amount_cents: kind === "credit" ? -dollars : dollars }));

@@ -118,3 +118,10 @@
 .office-flow{margin:var(--sp-4) 0;max-width:720px}
 .office-flow summary{cursor:pointer;color:var(--navy);font-weight:600;font-size:var(--fs-h3);margin-bottom:var(--sp-2)}
 @media (max-width:640px){.office-board-col{flex-basis:80vw}.office-dl{grid-template-columns:1fr}}
+.office-owing{font-size:36px;font-weight:700;color:var(--navy);margin:0;line-height:1.1}
+.office-owing-credit{color:var(--success)}
+.office-owing-due{color:var(--danger)}
+.office-low{color:var(--danger);font-weight:600}
+.office-num{text-align:right;white-space:nowrap}
+.office-neg{color:var(--success)}
+.office-inline{display:inline-flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap}

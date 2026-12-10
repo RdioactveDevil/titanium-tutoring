@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classInput, enrolInput, centsFromDollars, dateYmd, familyInput, rateInput, studentInput, settingsInput, termInput, tutorInput } from "../../lib/office/validation";
+import { adjustmentInput, packInput, paymentInput, classInput, enrolInput, centsFromDollars, dateYmd, familyInput, rateInput, studentInput, settingsInput, termInput, tutorInput } from "../../lib/office/validation";
 
 describe("centsFromDollars", () => {
   it("parses dollars to integer cents", () => {
@@ -171,5 +171,48 @@ describe("enrolInput", () => {
   it("rejects unknown pricing and bad dates", () => {
     expect(enrolInput.safeParse({ ...baseEnrol, pricing: "free" }).success).toBe(false);
     expect(enrolInput.safeParse({ ...baseEnrol, starts_on: "x" }).success).toBe(false);
+  });
+});
+
+describe("paymentInput", () => {
+  const base = { received_on: "2027-02-01", dollars: "100", method: "bank_transfer", reference: "", note: "" };
+  it("parses a payment", () => {
+    expect(paymentInput.parse(base)).toMatchObject({ received_on: "2027-02-01", amount_cents: 10000, method: "bank_transfer", reference: null, note: null });
+  });
+  it("rejects 0, blank and negative amounts, bad method, missing date", () => {
+    expect(paymentInput.safeParse({ ...base, dollars: "0" }).success).toBe(false);
+    expect(paymentInput.safeParse({ ...base, dollars: "" }).success).toBe(false);
+    expect(paymentInput.safeParse({ ...base, dollars: "-5" }).success).toBe(false);
+    expect(paymentInput.safeParse({ ...base, method: "crypto" }).success).toBe(false);
+    expect(paymentInput.safeParse({ ...base, received_on: "" }).success).toBe(false);
+  });
+});
+
+describe("packInput", () => {
+  const base = { sold_on: "2027-02-01", hours: "10", dollars: "600", note: "" };
+  it("parses a pack", () => {
+    expect(packInput.parse(base)).toMatchObject({ sold_on: "2027-02-01", hours: 10, price_cents: 60000, note: null });
+    expect(packInput.parse({ ...base, hours: "2.25", dollars: "0" })).toMatchObject({ hours: 2.25, price_cents: 0 });
+  });
+  it("rejects 0 hours, blank hours, >2dp, too many hours, bad price", () => {
+    expect(packInput.safeParse({ ...base, hours: "0" }).success).toBe(false);
+    expect(packInput.safeParse({ ...base, hours: "" }).success).toBe(false);
+    expect(packInput.safeParse({ ...base, hours: "1.005" }).success).toBe(false);
+    expect(packInput.safeParse({ ...base, hours: "10000" }).success).toBe(false);
+    expect(packInput.safeParse({ ...base, dollars: "-1" }).success).toBe(false);
+    expect(packInput.safeParse({ ...base, dollars: "" }).success).toBe(false);
+  });
+});
+
+describe("adjustmentInput", () => {
+  const base = { on_date: "2027-02-01", kind: "credit", dollars: "25", note: "Make-up" };
+  it("stores a credit as negative and a charge as positive", () => {
+    expect(adjustmentInput.parse(base).amount_cents).toBe(-2500);
+    expect(adjustmentInput.parse({ ...base, kind: "charge" }).amount_cents).toBe(2500);
+  });
+  it("rejects 0, opening_balance, and a missing note", () => {
+    expect(adjustmentInput.safeParse({ ...base, dollars: "0" }).success).toBe(false);
+    expect(adjustmentInput.safeParse({ ...base, kind: "opening_balance" }).success).toBe(false);
+    expect(adjustmentInput.safeParse({ ...base, note: "  " }).success).toBe(false);
   });
 });
