@@ -1,0 +1,57 @@
+name: Office backup
+
+# Weekly encrypted dump of the back office database (Mondays, about 2:47am Adelaide).
+# Needs two repository secrets: OFFICE_DB_URL and BACKUP_PASSPHRASE (see docs/office-setup.md).
+on:
+  schedule:
+    - cron: '17 16 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OFFICE_DB_URL: ${{ secrets.OFFICE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check secrets are set
+        run: |
+          if [ -z "$OFFICE_DB_URL" ]; then
+            echo "::error::The OFFICE_DB_URL secret is missing. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          if [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::The BACKUP_PASSPHRASE secret is missing. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Dump and encrypt the database
+        run: |
+          set -o pipefail
+          FILE="tt-office-$(TZ=Australia/Adelaide date +%F).sql.gpg"
+          /usr/lib/postgresql/17/bin/pg_dump --no-owner "$OFFICE_DB_URL" \
+            | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+                --passphrase "$BACKUP_PASSPHRASE" --output "$FILE"
+          if [ ! -s "$FILE" ]; then
+            echo "::error::The backup file is empty."
+            exit 1
+          fi
+          echo "Wrote $FILE ($(stat -c %s "$FILE") bytes)"
+          echo "BACKUP_FILE=$FILE" >> "$GITHUB_ENV"
+
+      - name: Upload the encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 90
+          if-no-files-found: error

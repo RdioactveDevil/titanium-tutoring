@@ -35,11 +35,56 @@ Then sign up at `/office/signup` with that email and click the link in the confi
 
 ## 4. Backups
 
-The free plan has no downloadable backups. A weekly encrypted backup is set up as a GitHub Action, and its secrets are listed in the backups section added later in this file.
+The free plan has no downloadable backups, so a weekly encrypted backup runs as a GitHub Action (every Monday morning, Adelaide time). It needs two secrets in GitHub.
 
-## 5. Before go-live
+1. **Get the connection string.** In the Supabase dashboard click **Connect**, choose **Session pooler**, and copy the connection string. Replace `[YOUR-PASSWORD]` with the database password. If you've forgotten it, reset it under **Project Settings → Database**.
+2. **Choose a passphrase.** Make up a long one (a few random words strung together works well) and save it in your password manager now. **Without this passphrase the backups cannot be read.**
+3. **Add both as repository secrets.** In GitHub open the repo, then **Settings → Secrets and variables → Actions → New repository secret**. Add:
+   - `OFFICE_DB_URL`: the connection string from step 1
+   - `BACKUP_PASSPHRASE`: the passphrase from step 2
+4. **Run it once by hand.** Go to **Actions → Office backup → Run workflow**. Wait for it to finish and check it shows a green tick. If it is red, open the run: the first step says if a secret is missing.
+5. **Download a backup.** Open a finished run and look under **Artifacts** at the bottom. Backups are kept for 90 days.
 
-Run `supabase/office-wipe-test-data.sql` in the SQL editor to clear any test data. It is added later in this file's checklist.
+Receipt files are **not** in the backup. If you ever need them, download them from **Storage → receipts** in the Supabase dashboard.
+
+### Restoring a backup
+
+For looking at old data or copying rows back:
+
+1. Download the backup file and decrypt it (it asks for the passphrase):
+   ```
+   gpg -d tt-office-YYYY-MM-DD.sql.gpg > backup.sql
+   ```
+2. Load it into a scratch Postgres 17 (this needs Docker), not the live project:
+   ```
+   docker run --rm -e POSTGRES_PASSWORD=x -p 5432:5432 postgres:17
+   psql postgresql://postgres:x@localhost:5432/postgres -f backup.sql
+   ```
+3. Look at the data there and copy rows back as needed.
+
+For a full rebuild (for example, the project was lost), ask a developer. In short: create a new Supabase project, apply `supabase/migrations` in order, then load the `public` data from the scratch database into it (`pg_dump --data-only --schema=public`).
+
+## 5. Clearing test data before go-live
+
+While you test, the back office fills up with made-up families and lessons. To clear them out:
+
+1. Run the backup once more (section 4, step 4) so there is a safe copy.
+2. Open `supabase/office-wipe-test-data.sql`, copy all of it into the Supabase **SQL editor**, and run it. **This cannot be undone.**
+3. Delete test receipt files by hand: **Storage → receipts**, select the files and delete them. SQL can't do this.
+
+The script deletes families, students, enquiries, classes, enrolments, lessons, hour packs, payments, adjustments and expenses. It **keeps** staff, invites, tutor rates, settings, expense categories and terms. It also removes any test logins whose email ends in `@tt-office.invalid`.
+
+## Go-live checklist
+
+Do these in order:
+
+1. Add the two settings on the production host and in Replit Secrets (section 1).
+2. Set up Resend email and turn on Confirm email (section 2, steps 1 and 2).
+3. Set the Site URL and redirect URL (section 2, step 3).
+4. Invite yourself as the first admin, then sign up at `/office/signup` with that invited email and click the link in the confirmation email (section 3).
+5. Add the `OFFICE_DB_URL` and `BACKUP_PASSPHRASE` secrets, then run the backup once by hand and check it is green (section 4).
+6. Clear test data (section 5), if you entered any.
+7. Enter your terms, then invite your tutors and set their hourly rates, then add your families and students.
 
 ## Free plan notes
 
