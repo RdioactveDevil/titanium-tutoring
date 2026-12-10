@@ -59,3 +59,39 @@ describe("tutorInput / rateInput", () => {
     expect(rateInput.parse({ hourly: "45.00", effective_from: "2026-12-10" })).toEqual({ hourly_cents: 4500, effective_from: "2026-12-10" });
   });
 });
+
+describe("fix round 1: blanks, caps, zero", () => {
+  const settingsOk = { notice_hours: 24, low_hours_threshold: 2, stale_enquiry_days: 7, gst_registered: false };
+  const tutorOk = { full_name: "A B", email: "a@b.co", phone: "", colour: "#aabbcc", on_costs_pct: 12 };
+  it("rejects blank numeric fields", () => {
+    for (const blank of ["", "  "]) {
+      expect(tutorInput.safeParse({ ...tutorOk, on_costs_pct: blank }).success).toBe(false);
+      expect(settingsInput.safeParse({ ...settingsOk, notice_hours: blank }).success).toBe(false);
+      expect(settingsInput.safeParse({ ...settingsOk, low_hours_threshold: blank }).success).toBe(false);
+      expect(settingsInput.safeParse({ ...settingsOk, stale_enquiry_days: blank }).success).toBe(false);
+    }
+  });
+  it("still accepts numeric strings", () => {
+    expect(settingsInput.parse({ ...settingsOk, notice_hours: "24", low_hours_threshold: "1.5" }).low_hours_threshold).toBe(1.5);
+    expect(tutorInput.parse({ ...tutorOk, on_costs_pct: "0" }).on_costs_pct).toBe(0);
+  });
+  it("caps cents at int4 max", () => {
+    expect(centsFromDollars().parse("21,474,836.47")).toBe(2147483647);
+    expect(centsFromDollars().safeParse("21,474,836.48").success).toBe(false);
+    expect(centsFromDollars().safeParse("30,000,000").success).toBe(false);
+    expect(centsFromDollars({ allowNegative: true }).safeParse("-30,000,000").success).toBe(false);
+  });
+  it("rejects a $0 hourly rate", () => {
+    expect(rateInput.safeParse({ hourly: "0", effective_from: "2026-12-10" }).success).toBe(false);
+    expect(rateInput.safeParse({ hourly: "0.00", effective_from: "2026-12-10" }).success).toBe(false);
+    expect(rateInput.safeParse({ hourly: "0.01", effective_from: "2026-12-10" }).success).toBe(true);
+  });
+  it("caps low_hours_threshold at 999.99", () => {
+    expect(settingsInput.safeParse({ ...settingsOk, low_hours_threshold: 999.99 }).success).toBe(true);
+    expect(settingsInput.safeParse({ ...settingsOk, low_hours_threshold: 1000 }).success).toBe(false);
+  });
+  it("parses -0 as +0", () => {
+    expect(Object.is(centsFromDollars().parse("-0"), 0)).toBe(true);
+    expect(Object.is(centsFromDollars({ allowNegative: true }).parse("-0.00"), 0)).toBe(true);
+  });
+});
