@@ -28,6 +28,7 @@ type Props = {
 export default function RecordForm({ lessonId, allowFamily, students, defaultStatus, defaultCancelledBy, defaultNoticeLocal, nowLocal, recorded }: Props) {
   const [status, setStatus] = useState<'happened' | 'cancelled'>(defaultStatus)
   const [absent, setAbsent] = useState<Record<string, boolean>>(Object.fromEntries(students.map((s) => [s.id, s.absent])))
+  const [notices, setNotices] = useState<Record<string, string>>(Object.fromEntries(students.map((s) => [s.id, s.noticeLocal])))
   const [noticeAt, setNoticeAt] = useState(defaultNoticeLocal)
   const initialBy = defaultCancelledBy === 'family' && !allowFamily ? 'tutor' : defaultCancelledBy
   const choose = (s: 'happened' | 'cancelled') => {
@@ -55,7 +56,7 @@ export default function RecordForm({ lessonId, allowFamily, students, defaultSta
               </label>
               {absent[s.id] && (
                 <label className="office-absent-notice">When they told us (optional; blank means no notice)
-                  <input type="datetime-local" name={`notice_${s.id}`} defaultValue={s.noticeLocal} />
+                  <input type="datetime-local" name={`notice_${s.id}`} value={notices[s.id] ?? ''} onChange={(e) => setNotices({ ...notices, [s.id]: e.target.value })} />
                 </label>
               )}
             </div>

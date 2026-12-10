@@ -212,3 +212,33 @@ do $$ begin
     raise exception 'rerecord_keeps_admin_override: student'; end if;
 end $$;
 reset role;
+
+-- roster_returns_notice: tutor sees notice_at (not money) for own lesson; never charge; other tutors see nothing
+select office_test.login('00000000-0000-0000-0000-0000000000a1');
+do $$ declare n timestamptz; begin
+  select notice_at into n from public.tutor_lesson_roster(array['00000000-0000-0000-0000-000000000104']::uuid[]);
+  if n is distinct from timestamptz '2027-03-01 10:00+10:30' - interval '25 hours' then
+    raise exception 'roster_returns_notice: wrong notice_at %', n; end if;
+  if exists (select 1 from information_schema.parameters where specific_schema = 'public'
+      and specific_name like 'tutor_lesson_roster%' and parameter_name = 'charge') then
+    raise exception 'roster_returns_notice: exposes charge'; end if;
+  -- Re-save with no changes, resending the roster notice as the app does: charge and notice are unchanged.
+  perform public.record_lesson('00000000-0000-0000-0000-000000000104', 'happened',
+    array['00000000-0000-0000-0000-0000000000b1']::uuid[],
+    jsonb_build_object('00000000-0000-0000-0000-0000000000b1', n));
+end $$;
+reset role;
+select office_test.login('00000000-0000-0000-0000-0000000000a0');
+do $$ begin
+  if (select charge from lesson_students where lesson_id = '00000000-0000-0000-0000-000000000104')
+     or (select notice_at from lesson_students where lesson_id = '00000000-0000-0000-0000-000000000104')
+        is distinct from timestamptz '2027-03-01 10:00+10:30' - interval '25 hours' then
+    raise exception 'roster_returns_notice: re-save changed charge/notice'; end if;
+end $$;
+reset role;
+select office_test.login('00000000-0000-0000-0000-0000000000a2');
+do $$ begin
+  if (select count(*) from public.tutor_lesson_roster(array['00000000-0000-0000-0000-000000000104']::uuid[])) <> 0 then
+    raise exception 'roster_returns_notice: other tutor sees roster'; end if;
+end $$;
+reset role;

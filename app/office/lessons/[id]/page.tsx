@@ -47,18 +47,17 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const tutorName = (tutorRes.data as { full_name: string } | null)?.full_name ?? 'Unknown'
 
   // Admin-only money data, fetched only for admins on the server.
-  let adminFlags: { payTutor: boolean | null; overridden: boolean; charge: Map<string, boolean | null>; notice: Map<string, string | null> } | null = null
+  let adminFlags: { payTutor: boolean | null; overridden: boolean; charge: Map<string, boolean | null> } | null = null
   if (isAdmin) {
     const [l, ls] = await Promise.all([
       supabase.from('lessons').select('pay_tutor, flags_overridden').eq('id', id).maybeSingle(),
-      supabase.from('lesson_students').select('student_id, charge, notice_at').eq('lesson_id', id),
+      supabase.from('lesson_students').select('student_id, charge').eq('lesson_id', id),
     ])
-    const rows = (ls.data ?? []) as { student_id: string; charge: boolean | null; notice_at: string | null }[]
+    const rows = (ls.data ?? []) as { student_id: string; charge: boolean | null }[]
     adminFlags = {
       payTutor: (l.data as { pay_tutor: boolean | null } | null)?.pay_tutor ?? null,
       overridden: !!(l.data as { flags_overridden: boolean } | null)?.flags_overridden,
       charge: new Map(rows.map((r) => [r.student_id, r.charge])),
-      notice: new Map(rows.map((r) => [r.student_id, r.notice_at])),
     }
   }
 
@@ -138,7 +137,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
           id: r.student_id,
           name: fullName(r),
           absent: r.attendance === 'absent',
-          noticeLocal: adminFlags?.notice.get(r.student_id) ? formatAdelaide(adminFlags.notice.get(r.student_id)!, LOCAL) : '',
+          noticeLocal: r.notice_at ? formatAdelaide(r.notice_at, LOCAL) : '',
         }))}
       />
 

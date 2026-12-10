@@ -123,6 +123,8 @@ export type RosterRow = {
   subjects: string | null;
   parent_phone: string | null;
   attendance: "present" | "absent" | null;
+  /** When an absent student gave notice (not money). */
+  notice_at: string | null;
 };
 
 /** Student names for lessons via the security-definer roster RPC (no charge data). */
