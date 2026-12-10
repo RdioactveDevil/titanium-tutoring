@@ -19,7 +19,7 @@ export default function Contact() {
         body: data,
         headers: { Accept: 'application/json' },
       }),
-      fetch('/api/enquiries', { method: 'POST', body: data }),
+      fetch('/api/enquiries', { method: 'POST', body: data, signal: AbortSignal.timeout(8000) }),
     ])
     if (formspree.status === 'fulfilled' && !formspree.value.ok) {
       const text = await formspree.value.text().catch(() => '')

@@ -5,6 +5,7 @@ import { listTutors } from '@/lib/office/data/staff'
 import { formatAdelaide } from '@/lib/office/format'
 import { STAGES, type Enquiry, type EnquiryNote } from '@/lib/office/types'
 import ActionForm from '../../ActionForm'
+import LinkFields from './LinkFields'
 import { addNote, bookTrial, enrol, markNotProceeding, setStage } from '../actions'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -28,9 +29,11 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
   const names = new Map(((staffRes.data ?? []) as { id: string; full_name: string }[]).map((s) => [s.id, s.full_name]))
   const activeTutors = tutors.filter((t) => t.active)
   const stageLabel = STAGES.find((s) => s.value === e.stage)?.label ?? e.stage
-  const needsStudentName = !e.student_id && !(e.student_first_name ?? '').trim()
-  const studentNameField = needsStudentName && (
-    <label>Student first name<input name="student_first_name" required /></label>
+  const linkFields = (!e.family_id || !e.student_id) && (
+    <LinkFields
+      showFamily={!e.family_id} showStudent={!e.student_id}
+      card={{ parent_name: e.parent_name ?? '', email: e.email ?? '', phone: e.phone ?? '', first_name: e.student_first_name ?? '', year_level: e.year_level ?? '', school: e.school ?? '', subjects: e.subject ?? '' }}
+    />
   )
   const detail = (label: string, v: string | null) => v ? <><dt>{label}</dt><dd>{v}</dd></> : null
 
@@ -79,9 +82,9 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
       <details className="office-flow" open={flow === 'trial'}>
         <summary>Book a trial lesson</summary>
         <p className="office-muted">Creates a prospective family and student from this card (if not already linked) and a trial lesson on the calendar. Time is Adelaide time.</p>
-        <ActionForm action={bookTrial.bind(null, id)} submitLabel="Book trial">
+        <ActionForm action={bookTrial.bind(null, id)} submitLabel="Book trial" keepValues>
           <div className="office-form-grid">
-            {studentNameField}
+            {linkFields}
             <label>Tutor
               <select name="tutor_id" defaultValue="" required>
                 <option value="" disabled>Choose a tutor</option>
@@ -102,8 +105,8 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
       <details className="office-flow" open={flow === 'enrol'}>
         <summary>Enrol</summary>
         <p className="office-muted">Creates or activates the family and student, marks the card Enrolled, then opens the family page so you can enrol them in a class.</p>
-        <ActionForm action={enrol.bind(null, id)} submitLabel="Enrol">
-          {studentNameField && <div className="office-form-grid">{studentNameField}</div>}
+        <ActionForm action={enrol.bind(null, id)} submitLabel="Enrol" keepValues>
+          {linkFields && <div className="office-form-grid">{linkFields}</div>}
         </ActionForm>
       </details>
 

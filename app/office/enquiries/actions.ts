@@ -16,7 +16,6 @@ const firstIssue = (e: { issues: { message: string }[] }) => e.issues[0]?.messag
 const NOT_FOUND = 'Not found'
 const SAVE_FAIL = 'Could not save changes. Please try again.'
 const SOURCES = ['website', 'phone', 'referral', 'other'] as const
-const present = (s: string | null | undefined) => (s ?? '').trim() !== ''
 
 async function loadEnquiry(supabase: SupabaseClient, id: string): Promise<Enquiry | null> {
   if (!UUID.test(id)) return null
@@ -24,41 +23,85 @@ async function loadEnquiry(supabase: SupabaseClient, id: string): Promise<Enquir
   return (data as Enquiry | null) ?? null
 }
 
+const FIELD_LABEL: Record<string, string> = {
+  parent_name: 'Parent name', email: 'Email', phone: 'Phone', first_name: 'Student first name', last_name: 'Student last name',
+  year_level: 'Year level', school: 'School', subjects: 'Subjects',
+}
+const issueText = (e: { issues: { message: string; path: PropertyKey[] }[] }) => {
+  const i = e.issues[0]
+  const label = i ? FIELD_LABEL[String(i.path[0])] : undefined
+  return `${label ? `${label}: ` : ''}${i?.message ?? 'Invalid input'}`
+}
+/** Form value, falling back to the card's own value when the field was not submitted. */
+const field = (f: FormData, k: string, fallback: string | null | undefined) => (f.has(k) ? str(f, k) : fallback ?? '')
+
 /**
  * Creates (or reuses) the family and student for a card and saves each link to the card straight away,
- * so a retry after a later failure reuses what already exists. `created` says what this call made.
+ * so a retry after a later failure reuses what already exists. Both records are validated before anything is inserted.
+ * Link updates are guarded (`is null`) and checked for a matching row, so concurrent flows cannot each keep a new record.
  */
 async function ensureLinks(
-  supabase: SupabaseClient, enq: Enquiry, studentFirstName: string, familyStatus: 'prospective' | 'active',
+  supabase: SupabaseClient, enq: Enquiry, form: FormData, familyStatus: 'prospective' | 'active',
 ): Promise<{ familyId: string; studentId: string; created: string[] } | { error: string }> {
   const created: string[] = []
   let familyId = enq.family_id
   let studentId = enq.student_id
 
-  if (!familyId) {
-    const fam = familyInput.safeParse({ parent_name: enq.parent_name ?? '', email: enq.email ?? '', phone: enq.phone ?? '', other_contacts: '', notes: '' })
-    if (!fam.success) return { error: `The enquiry's contact details are not valid for a family record: ${firstIssue(fam.error)}` }
+  const fam = familyId ? null : familyInput.safeParse({
+    parent_name: field(form, 'parent_name', enq.parent_name), email: field(form, 'email', enq.email), phone: field(form, 'phone', enq.phone), other_contacts: '', notes: '',
+  })
+  if (fam && !fam.success) return { error: issueText(fam.error) }
+  const stu = studentId ? null : studentInput.safeParse({
+    first_name: field(form, 'first_name', enq.student_first_name), last_name: field(form, 'last_name', ''), year_level: field(form, 'year_level', enq.year_level),
+    school: field(form, 'school', enq.school), subjects: field(form, 'subjects', enq.subject),
+  })
+  if (stu && !stu.success) return { error: issueText(stu.error) }
+
+  if (!familyId && fam?.success) {
     const { data, error } = await supabase.from('families').insert({ ...fam.data, status: familyStatus }).select('id').single()
     if (error || !data) return { error: 'Could not create the family. Nothing was changed. Please try again.' }
-    familyId = data.id as string
-    created.push('the family')
-    const { error: lErr } = await supabase.from('enquiries').update({ family_id: familyId }).eq('id', enq.id)
-    if (lErr) return { error: 'The family was created but could not be linked to this card. Check the Families list before trying again.' }
+    const newId = data.id as string
+    const { data: linked, error: lErr } = await supabase.from('enquiries').update({ family_id: newId }).eq('id', enq.id).is('family_id', null).select('id')
+    if (lErr) {
+      await supabase.from('families').delete().eq('id', newId)
+      return { error: 'Could not link a new family to this card, so it was not kept. Nothing was changed. Please try again.' }
+    }
+    if (linked?.length) {
+      familyId = newId
+      created.push('the family')
+    } else {
+      // Another flow linked a family first (or the card is gone): drop ours and reuse theirs.
+      await supabase.from('families').delete().eq('id', newId)
+      const fresh = await loadEnquiry(supabase, enq.id)
+      if (!fresh) return { error: NOT_FOUND }
+      familyId = fresh.family_id
+      if (!familyId) return { error: SAVE_FAIL }
+    }
   }
+  const have = created.length ? 'The family was created and linked to this card, but ' : ''
 
-  if (!studentId) {
-    const name = studentFirstName.trim() || (enq.student_first_name ?? '').trim()
-    const stu = studentInput.safeParse({ first_name: name, last_name: '', year_level: enq.year_level ?? '', school: enq.school ?? '', subjects: enq.subject ?? '' })
-    if (!stu.success) return { error: `${created.length ? 'The family was created and linked to this card, but the student was not. ' : ''}${firstIssue(stu.error)}` }
+  if (!studentId && stu?.success) {
     const { data, error } = await supabase.from('students').insert({ ...stu.data, family_id: familyId }).select('id').single()
-    const done = created.length ? 'The family was created and linked to this card, but ' : ''
-    if (error || !data) return { error: `${done}${done ? 'the student could not be created' : 'Could not create the student'}. Please try again; the existing family will be reused.` }
-    studentId = data.id as string
-    created.push('the student')
-    const { error: lErr } = await supabase.from('enquiries').update({ student_id: studentId, student_first_name: enq.student_first_name ?? stu.data.first_name }).eq('id', enq.id)
-    if (lErr) return { error: `Created ${created.join(' and ')}, but the student could not be linked to this card. Check the family's page before trying again.` }
+    if (error || !data) return { error: `${have}${have ? 'the student could not be created' : 'Could not create the student'}. Please try again; the existing family will be reused.` }
+    const newId = data.id as string
+    const { data: linked, error: lErr } = await supabase.from('enquiries')
+      .update({ student_id: newId, student_first_name: enq.student_first_name ?? stu.data.first_name }).eq('id', enq.id).is('student_id', null).select('id')
+    if (lErr) {
+      await supabase.from('students').delete().eq('id', newId)
+      return { error: `${have}the student could not be linked to this card, so it was not kept. Please try again; the existing family will be reused.` }
+    }
+    if (linked?.length) {
+      studentId = newId
+      created.push('the student')
+    } else {
+      await supabase.from('students').delete().eq('id', newId)
+      const fresh = await loadEnquiry(supabase, enq.id)
+      if (!fresh) return { error: NOT_FOUND }
+      studentId = fresh.student_id
+      if (!studentId) return { error: SAVE_FAIL }
+    }
   }
-  return { familyId, studentId, created }
+  return { familyId: familyId as string, studentId: studentId as string, created }
 }
 
 /** Manual entry (phone call, referral). Same validity rule as the website intake: parent name plus email or phone. */
@@ -145,11 +188,10 @@ export async function bookTrial(id: string, _prev: ActionState, form: FormData):
     tutor_id: str(form, 'tutor_id'), duration_minutes: str(form, 'duration_minutes'), starts_on: '2000-01-01',
   })
   if (!base.success) return { error: firstIssue(base.error) }
-  if (!enq.student_id && !present(enq.student_first_name) && !present(str(form, 'student_first_name'))) return { error: "Enter the student's first name." }
   const { data: tutor } = await supabase.from('staff').select('active').eq('id', base.data.tutor_id).maybeSingle()
   if (!tutor?.active) return { error: 'Choose an active tutor.' }
 
-  const links = await ensureLinks(supabase, enq, str(form, 'student_first_name'), 'prospective')
+  const links = await ensureLinks(supabase, enq, form, 'prospective')
   if ('error' in links) return links
   const madeNote = links.created.length ? `Created ${links.created.join(' and ')} and linked ${links.created.length > 1 ? 'them' : 'it'} to this card, but ` : ''
 
@@ -162,9 +204,9 @@ export async function bookTrial(id: string, _prev: ActionState, form: FormData):
     refresh()
     return { error: `${madeNote || ''}${madeNote ? 'the' : 'The'} trial lesson could not be created. Submit again to retry; the existing family and student will be reused.` }
   }
-  const { error } = await supabase.from('enquiries').update({ stage: 'trial_booked' }).eq('id', id)
+  const { data: moved, error } = await supabase.from('enquiries').update({ stage: 'trial_booked' }).eq('id', id).select('id')
   refresh()
-  if (error) return { error: 'The trial lesson was booked, but the card could not be moved to Trial booked. Move it by hand; do not book the trial again.' }
+  if (error || !moved?.length) return { error: 'The trial lesson was booked, but the card could not be moved to Trial booked. Move it by hand; do not book the trial again.' }
   return { message: 'Trial booked. It is on the calendar.' }
 }
 
@@ -173,17 +215,16 @@ export async function enrol(id: string, _prev: ActionState, form: FormData): Pro
   const { supabase } = await requireAdmin()
   const enq = await loadEnquiry(supabase, id)
   if (!enq) return { error: NOT_FOUND }
-  if (!enq.student_id && !present(enq.student_first_name) && !present(str(form, 'student_first_name'))) return { error: "Enter the student's first name." }
 
-  const links = await ensureLinks(supabase, enq, str(form, 'student_first_name'), 'active')
+  const links = await ensureLinks(supabase, enq, form, 'active')
   if ('error' in links) return links
   const { familyId, studentId } = links
   const { error: fErr } = await supabase.from('families').update({ status: 'active' }).eq('id', familyId).neq('status', 'active')
   if (fErr) return { error: 'The family and student are linked to this card, but the family could not be set to active. Please try again.' }
-  const { error: sErr } = await supabase.from('students').update({ active: true }).eq('id', studentId)
-  if (sErr) return { error: 'The family and student are linked to this card, but the student could not be activated. Please try again.' }
-  const { error } = await supabase.from('enquiries').update({ stage: 'enrolled' }).eq('id', id)
-  if (error) return { error: 'The family and student are ready, but the card could not be moved to Enrolled. Please try again.' }
+  const { data: stuRows, error: sErr } = await supabase.from('students').update({ active: true }).eq('id', studentId).select('id')
+  if (sErr || !stuRows?.length) return { error: 'The family and student are linked to this card, but the student could not be activated. Please try again.' }
+  const { data: moved, error } = await supabase.from('enquiries').update({ stage: 'enrolled' }).eq('id', id).select('id')
+  if (error || !moved?.length) return { error: 'The family and student are ready, but the card could not be moved to Enrolled. Please try again.' }
   refresh()
   redirect(`/office/families/${familyId}?enrol=${studentId}`)
 }
