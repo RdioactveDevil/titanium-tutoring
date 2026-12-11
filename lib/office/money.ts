@@ -41,14 +41,38 @@ function byStartThenId(a: LessonRow, b: LessonRow) {
   return cmp(a.starts_at, b.starts_at) || cmp(a.id, b.id);
 }
 
-function enrolmentFor(input: MoneyInput, studentId: string, classId: string | null, date: string): Enrolment | null {
+// adelaideDate is slow (time-zone maths) and the same lesson times recur across calls, so memoise it.
+// Pure, so sharing across requests is safe; the cap keeps memory bounded.
+const dayMemo = new Map<string, string>();
+function dayOf(iso: string): string {
+  let d = dayMemo.get(iso);
+  if (d === undefined) {
+    if (dayMemo.size >= 200_000) dayMemo.clear();
+    d = adelaideDate(iso);
+    dayMemo.set(iso, d);
+  }
+  return d;
+}
+
+/** Enrolments grouped by `student|class`, each group newest start first (then id), as enrolmentFor picks. */
+function enrolmentIndex(enrolments: Enrolment[]): Map<string, Enrolment[]> {
+  const idx = new Map<string, Enrolment[]>();
+  for (const e of enrolments) {
+    const k = `${e.student_id}|${e.class_id}`;
+    const g = idx.get(k);
+    if (g) g.push(e);
+    else idx.set(k, [e]);
+  }
+  for (const g of idx.values()) g.sort((a, b) => cmp(b.starts_on, a.starts_on) || cmp(a.id, b.id));
+  return idx;
+}
+
+function enrolmentFor(idx: Map<string, Enrolment[]>, studentId: string, classId: string | null, date: string): Enrolment | null {
   if (!classId) return null;
-  const hits = input.enrolments.filter(
-    (e) => e.student_id === studentId && e.class_id === classId && e.starts_on <= date && (e.ends_on === null || date <= e.ends_on),
-  );
-  if (hits.length === 0) return null;
-  hits.sort((a, b) => cmp(b.starts_on, a.starts_on) || cmp(a.id, b.id));
-  return hits[0];
+  for (const e of idx.get(`${studentId}|${classId}`) ?? []) {
+    if (e.starts_on <= date && (e.ends_on === null || date <= e.ends_on)) return e;
+  }
+  return null;
 }
 
 function termContains(t: Term, date: string) {
@@ -64,9 +88,21 @@ function overlappingTerms(input: MoneyInput, e: Enrolment): Term[] {
 }
 
 /** termFees override ?? enrolment.term_fee_cents ?? 0 */
-function termFee(input: MoneyInput, e: Enrolment, t: Term): number {
-  const o = input.termFees.find((f) => f.enrolment_id === e.id && f.term_id === t.id);
-  return o ? o.fee_cents : (e.term_fee_cents ?? 0);
+function termFee(input: MoneyInput, e: Enrolment, t: Term, overrides?: Map<string, number>): number {
+  const o = overrides
+    ? overrides.get(`${e.id}|${t.id}`)
+    : input.termFees.find((f) => f.enrolment_id === e.id && f.term_id === t.id)?.fee_cents;
+  return o !== undefined ? o : (e.term_fee_cents ?? 0);
+}
+
+function termFeeIndex(input: MoneyInput): Map<string, number> {
+  // First match wins, as with find().
+  const m = new Map<string, number>();
+  for (const f of input.termFees) {
+    const k = `${f.enrolment_id}|${f.term_id}`;
+    if (!m.has(k)) m.set(k, f.fee_cents);
+  }
+  return m;
 }
 
 function splitEvenly(total: number, n: number): number[] {
@@ -75,18 +111,48 @@ function splitEvenly(total: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => base + (i < rem ? 1 : 0));
 }
 
+// lessonStudentValues is a pure function of these arrays. Pages call familyLedger once per family
+// on the same input, so cache the result per input object, checked against the array identities
+// (inputs are treated as immutable; replacing an array recomputes).
+type Cached = { refs: unknown[]; values: LessonStudentValue[] };
+const valuesCache = new WeakMap<MoneyInput, Cached>();
+const cacheRefs = (i: MoneyInput) => [i.lessons, i.lessonStudents, i.enrolments, i.terms, i.termFees, i.hourPacks];
+
 export function lessonStudentValues(input: MoneyInput): LessonStudentValue[] {
+  const refs = cacheRefs(input);
+  const hit = valuesCache.get(input);
+  if (hit && hit.refs.every((r, i) => r === refs[i])) return hit.values.map((v) => ({ ...v }));
+  const values = computeLessonStudentValues(input);
+  valuesCache.set(input, { refs, values });
+  return values.map((v) => ({ ...v }));
+}
+
+function computeLessonStudentValues(input: MoneyInput): LessonStudentValue[] {
   const lessonById = new Map(input.lessons.map((l) => [l.id, l]));
-  type Row = { lesson: LessonRow; studentId: string; charge: boolean | null; enrolment: Enrolment | null };
+  const enrolIdx = enrolmentIndex(input.enrolments);
+  const overrides = termFeeIndex(input);
+  const enrolmentById = new Map<string, Enrolment>();
+  for (const e of input.enrolments) if (!enrolmentById.has(e.id)) enrolmentById.set(e.id, e);
+  const termById = new Map<string, Term>();
+  for (const t of input.terms) if (!termById.has(t.id)) termById.set(t.id, t);
+  const termsFor = new Map<string, Term[]>();
+  const overlapping = (e: Enrolment) => {
+    let t = termsFor.get(e.id);
+    if (!t) termsFor.set(e.id, (t = overlappingTerms(input, e)));
+    return t;
+  };
+  type Row = { lesson: LessonRow; date: string; studentId: string; charge: boolean | null; enrolment: Enrolment | null };
   const rows: Row[] = [];
   for (const r of input.lessonStudents) {
     const lesson = lessonById.get(r.lesson_id);
     if (!lesson) continue;
+    const date = dayOf(lesson.starts_at);
     rows.push({
       lesson,
+      date,
       studentId: r.student_id,
       charge: r.charge,
-      enrolment: enrolmentFor(input, r.student_id, lesson.class_id, adelaideDate(lesson.starts_at)),
+      enrolment: enrolmentFor(enrolIdx, r.student_id, lesson.class_id, date),
     });
   }
   rows.sort((a, b) => byStartThenId(a.lesson, b.lesson) || cmp(a.studentId, b.studentId));
@@ -103,8 +169,8 @@ export function lessonStudentValues(input: MoneyInput): LessonStudentValue[] {
   const termGroups = new Map<string, Row[]>();
   for (const r of rows) {
     if (r.charge === false || r.enrolment?.pricing !== "per_term") continue;
-    const date = adelaideDate(r.lesson.starts_at);
-    const term = overlappingTerms(input, r.enrolment).find((t) => termContains(t, date));
+    const date = r.date;
+    const term = overlapping(r.enrolment).find((t) => termContains(t, date));
     if (!term) {
       if (r.charge === true) values.set(r, 0);
       continue;
@@ -116,9 +182,9 @@ export function lessonStudentValues(input: MoneyInput): LessonStudentValue[] {
   }
   for (const [key, group] of termGroups) {
     const [enrolmentId, termId] = key.split("|");
-    const e = input.enrolments.find((x) => x.id === enrolmentId)!;
-    const t = input.terms.find((x) => x.id === termId)!;
-    const parts = splitEvenly(termFee(input, e, t), group.length);
+    const e = enrolmentById.get(enrolmentId)!;
+    const t = termById.get(termId)!;
+    const parts = splitEvenly(termFee(input, e, t, overrides), group.length);
     group.forEach((r, i) => {
       if (r.charge === true) values.set(r, parts[i]);
     });
@@ -132,10 +198,15 @@ export function lessonStudentValues(input: MoneyInput): LessonStudentValue[] {
     if (g) g.push(r);
     else byStudent.set(r.studentId, [r]);
   }
+  const packsByStudent = new Map<string, HourPack[]>();
+  for (const p of input.hourPacks) {
+    if (!byStudent.has(p.student_id)) continue;
+    const g = packsByStudent.get(p.student_id);
+    if (g) g.push(p);
+    else packsByStudent.set(p.student_id, [p]);
+  }
   for (const [studentId, group] of byStudent) {
-    const packs = input.hourPacks
-      .filter((p) => p.student_id === studentId)
-      .sort((a, b) => cmp(a.sold_on, b.sold_on) || cmp(a.id, b.id));
+    const packs = (packsByStudent.get(studentId) ?? []).sort((a, b) => cmp(a.sold_on, b.sold_on) || cmp(a.id, b.id));
     const remaining = packs.map((p) => p.hours);
     const newest = packs[packs.length - 1];
     for (const r of group) {
@@ -199,7 +270,7 @@ export function familyLedger(
   for (const v of lessonStudentValues(input)) {
     if (!studentIds.has(v.studentId) || v.pricing !== "per_lesson") continue;
     const l = lessonById.get(v.lessonId)!;
-    const date = adelaideDate(l.starts_at);
+    const date = dayOf(l.starts_at);
     entries.push({ date, kind: "lesson", amountCents: v.valueCents, label: `Lesson ${date}`, refId: `${v.lessonId}:${v.studentId}` });
   }
 
@@ -238,7 +309,7 @@ export function familyLedger(
 
 function lessonPay(input: MoneyInput, l: LessonRow): number {
   if (l.pay_tutor !== true) return 0;
-  const date = adelaideDate(l.starts_at);
+  const date = dayOf(l.starts_at);
   let best: TutorRate | null = null;
   for (const r of input.rates) {
     if (r.tutor_id !== l.tutor_id || r.effective_from > date) continue;
@@ -257,7 +328,7 @@ export function tutorPay(
   const lessons = input.lessons
     .filter((l) => l.tutor_id === tutorId && l.pay_tutor === true)
     .filter((l) => {
-      const d = adelaideDate(l.starts_at);
+      const d = dayOf(l.starts_at);
       return d >= from && d <= to;
     })
     .sort(byStartThenId)
@@ -278,14 +349,14 @@ export function gstPart(cents: number, registered: boolean): number {
 
 export function worth(input: MoneyInput, groupBy: WorthKey, from: string, to: string): WorthRow[] {
   const inRange = (l: LessonRow) => {
-    const d = adelaideDate(l.starts_at);
+    const d = dayOf(l.starts_at);
     return d >= from && d <= to;
   };
   const keyOf = (l: LessonRow): string => {
     switch (groupBy) {
       case "class": return l.class_id ?? "one-off";
       case "tutor": return l.tutor_id;
-      case "month": return adelaideDate(l.starts_at).slice(0, 7);
+      case "month": return dayOf(l.starts_at).slice(0, 7);
       default: return "";
     }
   };
