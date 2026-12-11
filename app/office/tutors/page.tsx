@@ -58,7 +58,7 @@ export default async function TutorsPage() {
       )}
 
       <h2 className="office-h2">Invite a tutor</h2>
-      <p className="office-muted">They sign up at /office/signup using this email address.</p>
+      <p className="office-muted">They set up their account at /office/signup: they enter this email address, click the link we email them and choose a password.</p>
       <ActionForm action={inviteTutor} submitLabel="Send invite">
         <div className="office-form-grid">
           <label>Full name<input name="full_name" required /></label>

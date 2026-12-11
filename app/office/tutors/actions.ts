@@ -21,7 +21,7 @@ export async function inviteTutor(_prev: ActionState, form: FormData): Promise<A
     return { error: error.code === '23505' ? 'That email has already been invited.' : 'Could not save the invite. Please try again.' }
   }
   refresh()
-  return { message: `Invited ${parsed.data.email}. Send them the signup link: /office/signup` }
+  return { message: `Invited ${parsed.data.email}. They set up their account at /office/signup: they enter this email, click the link we send and choose a password.` }
 }
 
 export async function cancelInvite(email: string): Promise<void> {

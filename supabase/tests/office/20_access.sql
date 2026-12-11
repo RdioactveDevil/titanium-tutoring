@@ -6,7 +6,7 @@ do $$ begin
     insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000ee01', 'stranger@example.com');
     raise exception 'gate: un-invited signup was allowed';
   exception when others then
-    if sqlerrm <> 'not invited' then raise; end if;
+    if sqlerrm <> 'signup refused' then raise; end if;
   end;
 end $$;
 

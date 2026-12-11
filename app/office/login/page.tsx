@@ -5,7 +5,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <AuthForm
       mode="login"
-      notice={error === 'confirm' ? 'That confirmation link is invalid or has expired. Try signing in, or sign up again.' : undefined}
+      notice={error === 'confirm' ? 'That link is invalid or has expired. Request a new one with "Set up your account" or "Forgot password?".' : undefined}
     />
   )
 }

@@ -1,17 +1,12 @@
-import type { EmailOtpType } from '@supabase/supabase-js'
 import { NextResponse, type NextRequest } from 'next/server'
+import { confirmType, safeNext } from '@/lib/office/auth-flow'
 import { createOfficeClient } from '@/lib/office/supabase/server'
 
-// Only same-origin relative paths under /office are allowed.
-function safeNext(next: string | null): string {
-  if (next && next.startsWith('/office') && !next.startsWith('//') && !next.includes('\\')) return next
-  return '/office'
-}
-
+// Email links (sign-up confirmation, magic link, password reset) land here.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl
   const tokenHash = searchParams.get('token_hash')
-  const type = searchParams.get('type') as EmailOtpType | null
+  const type = confirmType(searchParams.get('type'))
   const code = searchParams.get('code')
   const next = safeNext(searchParams.get('next'))
 

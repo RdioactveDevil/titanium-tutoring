@@ -9,10 +9,17 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 
+-- Supabase installs extensions such as btree_gist into this schema.
+create schema extensions;
+grant usage on schema extensions to anon, authenticated, service_role;
+
 create schema auth;
 create table auth.users (
   id uuid primary key,
   email text unique,
+  -- GoTrue stores '' (not null) for a user without a password; OTP signups carry a random temporary hash.
+  encrypted_password varchar(255),
+  email_confirmed_at timestamptz,
   created_at timestamptz default now()
 );
 
