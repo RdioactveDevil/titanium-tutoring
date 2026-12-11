@@ -1,13 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
-import { createRateLimiter, enquiryFromForm } from '@/lib/office/enquiry'
+import { clientIp, createRateLimiter, enquiryFromForm } from '@/lib/office/enquiry'
 
 const MAX_BYTES = 20 * 1024
 const allow = createRateLimiter(5, 10 * 60 * 1000)
 
 export async function POST(request: Request) {
-  const fwd = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  const ip = fwd || request.headers.get('x-real-ip')?.trim() || 'unknown'
-  if (!allow(ip)) return Response.json({ ok: false }, { status: 429 })
+  if (!allow(clientIp(request.headers))) return Response.json({ ok: false }, { status: 429 })
 
   const declared = Number(request.headers.get('content-length') ?? 0)
   if (declared > MAX_BYTES) return Response.json({ ok: false }, { status: 413 })
@@ -50,7 +48,8 @@ export async function POST(request: Request) {
   if (error) {
     // Never log the payload: it holds names, emails and phone numbers.
     console.error('submit_enquiry failed', error.code ?? 'unknown')
-    return Response.json({ ok: false }, { status: error.message.includes('invalid enquiry') ? 400 : 500 })
+    const status = error.message.includes('invalid enquiry') ? 400 : error.message.includes('too many enquiries') ? 429 : 500
+    return Response.json({ ok: false }, { status })
   }
   return Response.json({ ok: true })
 }

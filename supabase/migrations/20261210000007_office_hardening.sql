@@ -25,3 +25,42 @@ begin
 end $$;
 
 revoke execute on function public.office_check_invite() from public, anon, authenticated;
+
+-- I1. Website enquiry intake ------------------------------------------------------------
+-- submit_enquiry is callable by anyone holding the public key, bypassing the website route's
+-- honeypot and per-IP limit. Cap each field (same limits as manual entry) and refuse when
+-- more than 30 website enquiries arrived in the last 10 minutes, whoever sent them.
+create index if not exists enquiries_website_created_at_idx
+  on public.enquiries (created_at) where source = 'website';
+
+create or replace function public.submit_enquiry(p jsonb) returns uuid
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_id uuid;
+  f record;
+  v jsonb := '{}'::jsonb;
+begin
+  if (select count(*) from public.enquiries
+       where source = 'website' and created_at > now() - interval '10 minutes') >= 30 then
+    raise exception 'too many enquiries';
+  end if;
+  for f in select * from (values
+      ('parent_name', 120), ('student_first_name', 80), ('year_level', 40), ('school', 120),
+      ('subject', 200), ('state', 60), ('email', 200), ('phone', 40), ('message', 2000)) as t(k, n) loop
+    v := v || jsonb_build_object(f.k, nullif(left(btrim(coalesce(p ->> f.k, '')), f.n), ''));
+  end loop;
+  if v ->> 'parent_name' is null or (v ->> 'email' is null and v ->> 'phone' is null) then
+    raise exception 'invalid enquiry';
+  end if;
+  insert into public.enquiries (parent_name, student_first_name, year_level, school, subject,
+                                state, email, phone, message, source, stage)
+  values (v ->> 'parent_name', v ->> 'student_first_name', v ->> 'year_level', v ->> 'school',
+          v ->> 'subject', v ->> 'state', v ->> 'email', v ->> 'phone', v ->> 'message',
+          'website', 'new')
+  returning id into v_id;
+  return v_id;
+end $$;
+
+revoke execute on function public.submit_enquiry(jsonb) from public;
+grant execute on function public.submit_enquiry(jsonb) to anon, authenticated;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRateLimiter, daysBetweenYmd, enquiryFromForm, sortForColumn } from "../../lib/office/enquiry";
+import { clientIp, createRateLimiter, daysBetweenYmd, enquiryFromForm, sortForColumn } from "../../lib/office/enquiry";
 import type { Enquiry } from "../../lib/office/types";
 
 const base = {
@@ -66,5 +66,20 @@ describe("daysBetweenYmd", () => {
   it("counts calendar days across a DST change", () => {
     expect(daysBetweenYmd("2027-04-03", "2027-04-05")).toBe(2);
     expect(daysBetweenYmd("2026-12-10", "2026-12-10")).toBe(0);
+  });
+});
+
+describe("clientIp", () => {
+  const h = (o: Record<string, string>) => new Headers(o);
+  it("prefers x-real-ip (set by the host, not the client)", () => {
+    expect(clientIp(h({ "x-real-ip": "203.0.113.9", "x-forwarded-for": "198.51.100.1, 203.0.113.9" }))).toBe("203.0.113.9");
+  });
+  it("otherwise uses the rightmost X-Forwarded-For entry, which the client cannot forge", () => {
+    expect(clientIp(h({ "x-forwarded-for": "1.2.3.4, 198.51.100.7,203.0.113.5 " }))).toBe("203.0.113.5");
+    expect(clientIp(h({ "x-forwarded-for": "203.0.113.5" }))).toBe("203.0.113.5");
+  });
+  it("falls back to 'unknown'", () => {
+    expect(clientIp(h({}))).toBe("unknown");
+    expect(clientIp(h({ "x-forwarded-for": " , " }))).toBe("unknown");
   });
 });

@@ -67,3 +67,14 @@ export function daysBetweenYmd(fromYmd: string, toYmd: string): number {
   };
   return Math.round((ms(toYmd) - ms(fromYmd)) / 86_400_000);
 }
+
+/**
+ * The client address to rate-limit on. The leftmost X-Forwarded-For entry is whatever the client
+ * sent, so use the host-set x-real-ip, else the rightmost X-Forwarded-For entry (added by our proxy).
+ */
+export function clientIp(headers: Headers): string {
+  const real = headers.get("x-real-ip")?.trim();
+  if (real) return real;
+  const parts = (headers.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  return parts[parts.length - 1] ?? "unknown";
+}
