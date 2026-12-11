@@ -2,7 +2,7 @@ import { requireAdmin } from '@/lib/office/auth'
 import { formatCents } from '@/lib/office/format'
 import { adelaideDate } from '@/lib/office/time'
 import type { Expense, ExpenseCategory } from '@/lib/office/types'
-import ConfirmDelete from '../../families/[id]/ConfirmDelete'
+import ConfirmDelete from '../../ConfirmDelete'
 import { deleteExpense } from './actions'
 import ExpenseForm from './ReceiptInput'
 

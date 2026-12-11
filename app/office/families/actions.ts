@@ -3,6 +3,7 @@
 import { refresh } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireAdmin } from '@/lib/office/auth'
+import { endOpenEnrolments } from '@/lib/office/data/enrolments'
 import { adelaideDate } from '@/lib/office/time'
 import { centsFromDollars, familyInput, studentInput } from '@/lib/office/validation'
 import type { ActionState } from '../ActionForm'
@@ -74,9 +75,17 @@ export async function updateStudent(id: string, _prev: ActionState, form: FormDa
   if (!UUID.test(id)) return { error: NOT_FOUND }
   const parsed = studentInput.safeParse(studentFields(form))
   if (!parsed.success) return { error: firstIssue(parsed.error) }
-  const { data, error } = await supabase.from('students').update({ ...parsed.data, active: form.get('active') === 'on' }).eq('id', id).select('id')
+  const active = form.get('active') === 'on'
+  const { data, error } = await supabase.from('students').update({ ...parsed.data, active }).eq('id', id).select('id')
   if (error) return { error: SAVE_FAIL }
   if (!data?.length) return { error: NOT_FOUND }
+  if (!active) {
+    // An inactive student stops being charged: end their current enrolments today.
+    const endErr = await endOpenEnrolments(supabase, { studentIds: [id] }, adelaideDate(new Date().toISOString()))
+    refresh()
+    if (endErr) return { error: `Saved as inactive, but ${endErr.charAt(0).toLowerCase()}${endErr.slice(1)} Save again to retry.` }
+    return { message: 'Saved. Current enrolments end today.' }
+  }
   refresh()
   return { message: 'Saved.' }
 }
@@ -91,6 +100,16 @@ export async function setFamilyStatus(id: string, status: string, ..._rest: [Act
   const { data, error } = await supabase.from('families').update({ status }).eq('id', id).select('id')
   if (error) return { error: SAVE_FAIL }
   if (!data?.length) return { error: NOT_FOUND }
+  if (status === 'inactive') {
+    // An inactive family stops being charged: end all its students' current enrolments today.
+    const { data: kids, error: kErr } = await supabase.from('students').select('id').eq('family_id', id)
+    const endErr = kErr
+      ? 'Could not load the students to end their enrolments.'
+      : await endOpenEnrolments(supabase, { studentIds: (kids ?? []).map((k) => k.id as string) }, adelaideDate(new Date().toISOString()))
+    refresh()
+    if (endErr) return { error: `Marked inactive, but ${endErr.charAt(0).toLowerCase()}${endErr.slice(1)} Mark inactive again to retry.` }
+    return { message: 'Marked inactive. Current enrolments end today.' }
+  }
   refresh()
   return { message: `Marked ${status}.` }
 }

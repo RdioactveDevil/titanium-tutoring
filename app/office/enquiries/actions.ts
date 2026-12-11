@@ -104,6 +104,30 @@ async function ensureLinks(
   return { familyId: familyId as string, studentId: studentId as string, created }
 }
 
+/**
+ * Sibling of an existing family: links the card to that family, so booking a trial or enrolling
+ * only creates the student, inside it. Guarded like ensureLinks: never replaces an existing link.
+ */
+export async function linkFamily(id: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase } = await requireAdmin()
+  if (!UUID.test(id)) return { error: NOT_FOUND }
+  const familyId = str(form, 'family_id')
+  if (!UUID.test(familyId)) return { error: 'Choose a family.' }
+  const { data: fam, error: fErr } = await supabase.from('families').select('id, parent_name, status').eq('id', familyId).maybeSingle()
+  if (fErr) return { error: SAVE_FAIL }
+  if (!fam || fam.status !== 'active') return { error: 'Choose an active family.' }
+  const { data: linked, error } = await supabase.from('enquiries').update({ family_id: familyId }).eq('id', id).is('family_id', null).select('id')
+  if (error) return { error: SAVE_FAIL }
+  if (!linked?.length) {
+    const fresh = await loadEnquiry(supabase, id)
+    if (!fresh) return { error: NOT_FOUND }
+    if (fresh.family_id === familyId) return { message: `Already linked to ${fam.parent_name}.` }
+    return { error: 'This card is already linked to a family.' }
+  }
+  refresh()
+  return { message: `Linked to ${fam.parent_name}. Booking a trial or enrolling adds the student to this family.` }
+}
+
 /** Manual entry (phone call, referral). Same validity rule as the website intake: parent name plus email or phone. */
 export async function addEnquiry(_prev: ActionState, form: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin()

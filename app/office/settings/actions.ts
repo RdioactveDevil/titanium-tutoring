@@ -2,9 +2,13 @@
 
 import { refresh } from 'next/cache'
 import { requireAdmin } from '@/lib/office/auth'
+import { termDeleteBlock } from '@/lib/office/enrolment'
+import { adelaideDate } from '@/lib/office/time'
 import { categoryInput, settingsInput, termInput } from '@/lib/office/validation'
 import type { ActionState } from '../ActionForm'
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const NOT_FOUND = 'Not found'
 const str = (f: FormData, k: string) => String(f.get(k) ?? '')
 const firstIssue = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? 'Invalid input'
 
@@ -29,18 +33,37 @@ export async function saveTerm(_prev: ActionState, form: FormData): Promise<Acti
   const parsed = termInput.safeParse({ name: str(form, 'name'), starts_on: str(form, 'starts_on'), ends_on: str(form, 'ends_on') })
   if (!parsed.success) return { error: firstIssue(parsed.error) }
   const id = str(form, 'id')
-  const { error } = id
-    ? await supabase.from('terms').update(parsed.data).eq('id', id)
-    : await supabase.from('terms').insert(parsed.data)
-  if (error) return { error: 'Could not save the term. Please try again.' }
+  if (id) {
+    if (!UUID.test(id)) return { error: NOT_FOUND }
+    const { data, error } = await supabase.from('terms').update(parsed.data).eq('id', id).select('id')
+    if (error) return { error: 'Could not save the term. Please try again.' }
+    if (!data?.length) return { error: NOT_FOUND }
+  } else {
+    const { error } = await supabase.from('terms').insert(parsed.data)
+    if (error) return { error: 'Could not save the term. Please try again.' }
+  }
   refresh()
   return { message: 'Term saved.' }
 }
 
-export async function deleteTerm(id: string): Promise<void> {
+/** Deletes a term that has not started and has no fee overrides; anything else carries money. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function deleteTerm(id: string, ..._rest: [ActionState, FormData]): Promise<ActionState> {
   const { supabase } = await requireAdmin()
-  await supabase.from('terms').delete().eq('id', id)
+  if (!UUID.test(id)) return { error: NOT_FOUND }
+  const [{ data: term, error: tErr }, { count, error: oErr }] = await Promise.all([
+    supabase.from('terms').select('starts_on').eq('id', id).maybeSingle(),
+    supabase.from('enrolment_term_fees').select('term_id', { count: 'exact', head: true }).eq('term_id', id),
+  ])
+  if (tErr || oErr) return { error: 'Could not delete the term. Please try again.' }
+  if (!term) return { error: NOT_FOUND }
+  const block = termDeleteBlock(term as { starts_on: string | null }, adelaideDate(new Date().toISOString()), (count ?? 0) > 0)
+  if (block) return { error: block }
+  const { data, error } = await supabase.from('terms').delete().eq('id', id).select('id')
+  if (error) return { error: 'Could not delete the term. Please try again.' }
+  if (!data?.length) return { error: NOT_FOUND }
   refresh()
+  return { message: 'Term deleted.' }
 }
 
 export async function addCategory(_prev: ActionState, form: FormData): Promise<ActionState> {

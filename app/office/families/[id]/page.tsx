@@ -8,8 +8,9 @@ import { loadLowHoursThreshold, loadMoneyInput } from '@/lib/office/data/money'
 import { familyLedger, hoursLeft } from '@/lib/office/money'
 import { adelaideDate } from '@/lib/office/time'
 import ActionForm from '../../ActionForm'
+import ConfirmDelete from '../../ConfirmDelete'
 import EnrolForm from '../../classes/EnrolForm'
-import MoneyPanel, { type MoneyStudent } from './MoneyPanel'
+import MoneyPanel, { type MoneyPack, type MoneyStudent } from './MoneyPanel'
 import { addStudent, setFamilyStatus, updateFamily, updateStudent } from '../actions'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -28,14 +29,19 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
   const classes = (await listClasses(supabase)).map((c) => ({ id: c.id, name: c.name }))
   const studentOptions = students.filter((s) => s.active).map((s) => ({ id: s.id, label: [s.first_name, s.last_name].filter(Boolean).join(' ') }))
   const today = adelaideDate(new Date().toISOString())
-  let money: { ledger: ReturnType<typeof familyLedger>; students: MoneyStudent[]; lowHours: number } | null = null
+  let money: { ledger: ReturnType<typeof familyLedger>; students: MoneyStudent[]; packs: MoneyPack[]; lowHours: number } | null = null
   try {
     const [input, lowHours] = await Promise.all([loadMoneyInput(supabase, today), loadLowHoursThreshold(supabase)])
     const hours = hoursLeft(input)
     const packStudents = new Set(input.hourPacks.map((p) => p.student_id))
+    const ours = new Set(students.map((s) => s.id))
     money = {
       ledger: familyLedger(input, id),
       lowHours,
+      packs: input.hourPacks
+        .filter((p) => ours.has(p.student_id))
+        .sort((a, b) => (a.sold_on < b.sold_on ? 1 : a.sold_on > b.sold_on ? -1 : 0))
+        .map((p) => ({ id: p.id, studentId: p.student_id, soldOn: p.sold_on, hours: p.hours, priceCents: p.price_cents, carryOver: p.is_carry_over, note: p.note })),
       students: students.map((s) => ({
         id: s.id,
         name: [s.first_name, s.last_name].filter(Boolean).join(' '),
@@ -66,7 +72,9 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
       </ActionForm>
       <h3 className="office-muted" style={{ margin: '16px 0 8px' }}>Status</h3>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-        {(['prospective', 'active', 'inactive'] as const).filter((s) => s !== f.status).map((s) => (
+        {(['prospective', 'active', 'inactive'] as const).filter((s) => s !== f.status).map((s) => s === 'inactive' ? (
+          <ConfirmDelete key={s} action={setFamilyStatus.bind(null, id, s)} label="Mark inactive" confirmLabel="Mark inactive and end enrolments" note="Ends all this family's current enrolments today, so no more lessons or term fees are charged." />
+        ) : (
           <ActionForm key={s} action={setFamilyStatus.bind(null, id, s)} submitLabel={`Mark ${s}`} className="office-form-actions">{null}</ActionForm>
         ))}
       </div>
@@ -92,6 +100,7 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
               <label>Subjects<input name="subjects" defaultValue={s.subjects ?? ''} /></label>
               <label className="office-check"><input name="active" type="checkbox" defaultChecked={s.active} /> Active</label>
             </div>
+            {s.active && <p className="office-muted">Unticking Active and saving ends this student&apos;s current enrolments today.</p>}
           </ActionForm>
           <div className="office-table-wrap" style={{ marginTop: 12 }}>
             <table className="office-table">
@@ -133,7 +142,7 @@ export default async function FamilyPage({ params, searchParams }: { params: Pro
       </ActionForm>
 
       {money ? (
-        <MoneyPanel familyId={id} ledger={money.ledger} students={money.students} lowHours={money.lowHours} hasOpening={hasOpening} today={today} />
+        <MoneyPanel familyId={id} ledger={money.ledger} students={money.students} packs={money.packs} lowHours={money.lowHours} hasOpening={hasOpening} today={today} />
       ) : (
         <>
           <h2 className="office-h2">Money</h2>

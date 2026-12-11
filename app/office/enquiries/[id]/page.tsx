@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/office/auth'
+import { listFamilies } from '@/lib/office/data/families'
 import { listTutors } from '@/lib/office/data/staff'
 import { formatAdelaide } from '@/lib/office/format'
 import { STAGES, type Enquiry, type EnquiryNote } from '@/lib/office/types'
 import ActionForm from '../../ActionForm'
 import LinkFields from './LinkFields'
-import { addNote, bookTrial, enrol, markNotProceeding, setStage } from '../actions'
+import { addNote, bookTrial, enrol, linkFamily, markNotProceeding, setStage } from '../actions'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const SOURCE: Record<string, string> = { website: 'Website', phone: 'Phone', referral: 'Referral', other: 'Other' }
@@ -20,10 +21,11 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
   const { data } = await supabase.from('enquiries').select('*').eq('id', id).maybeSingle()
   if (!data) notFound()
   const e = data as Enquiry
-  const [notesRes, tutors, staffRes] = await Promise.all([
+  const [notesRes, tutors, staffRes, families] = await Promise.all([
     supabase.from('enquiry_notes').select('*').eq('enquiry_id', id).order('created_at', { ascending: false }),
     listTutors(supabase),
     supabase.from('staff').select('id, full_name'),
+    e.family_id ? Promise.resolve([]) : listFamilies(supabase, { status: 'active' }),
   ])
   const notes = (notesRes.data ?? []) as EnquiryNote[]
   const names = new Map(((staffRes.data ?? []) as { id: string; full_name: string }[]).map((s) => [s.id, s.full_name]))
@@ -58,6 +60,24 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
         {detail('Reason not proceeding', e.not_proceeding_reason)}
       </dl>
       {e.family_id && <p><Link href={`/office/families/${e.family_id}`}>Open family</Link></p>}
+      {!e.family_id && families.length > 0 && (
+        <details className="office-flow">
+          <summary>Sibling of an existing family?</summary>
+          <p className="office-muted">Link this card to the family first. Booking a trial or enrolling will then add the student to that family instead of creating a new one.</p>
+          <ActionForm action={linkFamily.bind(null, id)} submitLabel="Link to family">
+            <label className="office-field">Family
+              <select name="family_id" defaultValue="" required>
+                <option value="" disabled>Choose a family</option>
+                {[...families].sort((a, b) => a.parent_name.localeCompare(b.parent_name)).map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.parent_name}{f.students.length ? ` (${f.students.map((s) => s.first_name).join(', ')})` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </ActionForm>
+        </details>
+      )}
 
       <h2 className="office-h2">Notes</h2>
       <ActionForm action={addNote.bind(null, id)} submitLabel="Add note">

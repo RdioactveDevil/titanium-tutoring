@@ -2,18 +2,20 @@ import { formatCents } from '@/lib/office/format'
 import type { LedgerEntry } from '@/lib/office/money'
 import ActionForm from '../../ActionForm'
 import { addOpeningBalance } from '../actions'
-import { addAdjustment, deleteAdjustment, deletePayment, recordPayment, sellHourPack } from '../money-actions'
-import ConfirmDelete from './ConfirmDelete'
+import { addAdjustment, deleteAdjustment, deleteHourPack, deletePayment, recordPayment, sellHourPack } from '../money-actions'
+import ConfirmDelete from '../../ConfirmDelete'
 
 export type MoneyStudent = { id: string; name: string; active: boolean; hoursLeft: number; showHours: boolean }
+export type MoneyPack = { id: string; studentId: string; soldOn: string; hours: number; priceCents: number; carryOver: boolean; note: string | null }
 
 const METHODS: [string, string][] = [['bank_transfer', 'Bank transfer'], ['cash', 'Cash'], ['card', 'Card'], ['other', 'Other']]
 const KIND_LABEL: Record<LedgerEntry['kind'], string> = { lesson: 'Lesson', term_fee: 'Term fee', hour_pack: 'Hour pack', adjustment: 'Adjustment', payment: 'Payment' }
 
-export default function MoneyPanel({ familyId, ledger, students, lowHours, hasOpening, today }: {
+export default function MoneyPanel({ familyId, ledger, students, packs, lowHours, hasOpening, today }: {
   familyId: string
   ledger: { entries: LedgerEntry[]; chargedCents: number; paidCents: number; owingCents: number }
   students: MoneyStudent[]
+  packs: MoneyPack[]
   lowHours: number
   hasOpening: boolean
   today: string
@@ -22,6 +24,7 @@ export default function MoneyPanel({ familyId, ledger, students, lowHours, hasOp
   const entries = [...ledger.entries].reverse() // engine sorts oldest first; show newest first
   const hourStudents = students.filter((s) => s.showHours)
   const activeStudents = students.filter((s) => s.active)
+  const studentName = new Map(students.map((s) => [s.id, s.name]))
 
   return (
     <>
@@ -48,6 +51,29 @@ export default function MoneyPanel({ familyId, ledger, students, lowHours, hasOp
         </>
       )}
 
+      {packs.length > 0 && (
+        <>
+          <h3 className="office-h2">Hour packs</h3>
+          <p className="office-muted">Deleting a pack revalues lessons already taken from it. Carried-over packs are not in the ledger (the opening balance covers them).</p>
+          <div className="office-table-wrap">
+            <table className="office-table">
+              <thead><tr><th>Student</th><th>Sold</th><th className="office-num">Hours</th><th className="office-num">Price</th><th></th></tr></thead>
+              <tbody>
+                {packs.map((p) => (
+                  <tr key={p.id}>
+                    <td>{studentName.get(p.studentId) ?? 'Unknown'}{p.carryOver && <> <span className="office-badge">Carried over</span></>}{p.note && <span className="office-muted"> · {p.note}</span>}</td>
+                    <td>{p.soldOn}</td>
+                    <td className="office-num">{p.hours}h</td>
+                    <td className="office-num">{formatCents(p.priceCents)}</td>
+                    <td><ConfirmDelete action={deleteHourPack.bind(null, p.id)} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
       <h3 className="office-h2">Ledger</h3>
       <p className="office-muted">Charges add to what is owed; payments and credits reduce it. Newest first.</p>
       <div className="office-table-wrap">
@@ -66,6 +92,7 @@ export default function MoneyPanel({ familyId, ledger, students, lowHours, hasOp
                   <td>
                     {e.kind === 'payment' && <ConfirmDelete action={deletePayment.bind(null, e.refId)} />}
                     {e.kind === 'adjustment' && <ConfirmDelete action={deleteAdjustment.bind(null, e.refId)} />}
+                    {e.kind === 'hour_pack' && <ConfirmDelete action={deleteHourPack.bind(null, e.refId)} />}
                   </td>
                 </tr>
               )

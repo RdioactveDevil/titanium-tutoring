@@ -64,3 +64,24 @@ end $$;
 
 revoke execute on function public.submit_enquiry(jsonb) from public;
 grant execute on function public.submit_enquiry(jsonb) to anon, authenticated;
+
+-- I3. No overlapping enrolments --------------------------------------------------------------
+-- A save that inserted the enrolment but failed to sync lessons used to say "save again",
+-- which inserted a second enrolment and charged term fees twice. One student may hold only one
+-- enrolment per class on any date. Before applying, check live data with:
+--   select * from enrolments where ends_on < starts_on;
+--   select a.id, b.id from enrolments a join enrolments b
+--     on a.student_id = b.student_id and a.class_id = b.class_id and a.id < b.id
+--    and daterange(a.starts_on, coalesce(a.ends_on, 'infinity'), '[]')
+--     && daterange(b.starts_on, coalesce(b.ends_on, 'infinity'), '[]');
+create extension if not exists btree_gist with schema extensions;
+
+alter table public.enrolments
+  add constraint enrolments_dates_check check (ends_on is null or ends_on >= starts_on);
+
+alter table public.enrolments
+  add constraint enrolments_no_overlap exclude using gist (
+    student_id with =,
+    class_id with =,
+    daterange(starts_on, coalesce(ends_on, 'infinity'::date), '[]') with &&
+  );

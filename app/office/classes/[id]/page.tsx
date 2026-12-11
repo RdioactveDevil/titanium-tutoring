@@ -7,10 +7,11 @@ import { listTutors } from '@/lib/office/data/staff'
 import { formatAdelaide, formatCents } from '@/lib/office/format'
 import { adelaideDate } from '@/lib/office/time'
 import ActionForm from '../../ActionForm'
+import ConfirmDelete from '../../ConfirmDelete'
 import { cancelUpcoming, coverLesson, moveLesson } from '../../lessons/actions'
 import ClassFields from '../ClassFields'
 import EnrolForm from '../EnrolForm'
-import { archiveClass, endEnrolment, setTermFee, updateClass } from '../actions'
+import { archiveClass, endEnrolment, setTermFee, syncClass, updateClass } from '../actions'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const PRICING: Record<string, string> = { per_lesson: 'Per lesson', per_term: 'Per term', hour_pack: 'Hour pack' }
@@ -85,11 +86,12 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
         <ClassFields tutors={tutors} cls={cls} today={today} />
       </ActionForm>
       {!cls.archived && (
-        <div style={{ marginTop: 12 }}>
-          <ActionForm action={archiveClass.bind(null, id)} submitLabel="Archive class" className="office-form-actions">{null}</ActionForm>
-          <p className="office-muted">Archiving removes upcoming unrecorded lessons. Past lessons stay.</p>
+        <div style={{ marginTop: 12, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+          <ActionForm action={syncClass.bind(null, id)} submitLabel="Sync lessons" className="office-form-actions">{null}</ActionForm>
+          <ConfirmDelete action={archiveClass.bind(null, id)} label="Archive class" confirmLabel="Archive and end enrolments" note="Ends every current enrolment today (fees stop) and removes upcoming unrecorded lessons." />
         </div>
       )}
+      {!cls.archived && <p className="office-muted">Sync lessons re-creates any missing upcoming lessons and student lists; it is safe to press at any time. Archiving ends current enrolments today and removes upcoming unrecorded lessons; past lessons stay.</p>}
 
       <h2 className="office-h2">Enrolments</h2>
       {current.length === 0 && <p className="office-muted">No students enrolled.</p>}

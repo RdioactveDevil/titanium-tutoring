@@ -72,3 +72,15 @@ export async function deleteAdjustment(id: string, ..._rest: [ActionState, FormD
   refresh()
   return { message: 'Adjustment deleted.' }
 }
+
+/** Deletes an hour pack (e.g. entered by mistake). Lessons already taken from it are revalued from the remaining packs. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function deleteHourPack(id: string, ..._rest: [ActionState, FormData]): Promise<ActionState> {
+  const { supabase } = await requireAdmin()
+  if (!UUID.test(id)) return { error: NOT_FOUND }
+  const { data, error } = await supabase.from('hour_packs').delete().eq('id', id).select('id')
+  if (error) return { error: 'Could not delete the hour pack. Please try again.' }
+  if (!data?.length) return { error: NOT_FOUND }
+  refresh()
+  return { message: 'Hour pack deleted.' }
+}
