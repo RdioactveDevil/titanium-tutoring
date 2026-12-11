@@ -1,3 +1,4 @@
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '@/lib/office/supabase/config'
 import { createClient } from '@supabase/supabase-js'
 import { clientIp, createRateLimiter, enquiryFromForm } from '@/lib/office/enquiry'
 
@@ -40,8 +41,8 @@ export async function POST(request: Request) {
   }
 
   const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
     { auth: { persistSession: false, autoRefreshToken: false } },
   )
   const { error } = await supabase.rpc('submit_enquiry', { p: parsed.value })

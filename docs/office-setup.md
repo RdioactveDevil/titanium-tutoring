@@ -6,9 +6,9 @@ The back office at `/office` uses its own free Supabase project, separate from G
 - Organisation: Titanium Tutoring
 - Database migrations 1–7 (`supabase/migrations`) are applied by the developer. You don't need to run them.
 
-## 1. Add the two settings wherever the site runs
+## 1. The two Supabase settings (already built in)
 
-Add both of these in Replit Secrets and on the production host:
+The site already knows these two values (they're built into `lib/office/supabase/config.ts`), so nothing is needed on Vercel or Replit. Only set them as environment variables if you ever move to a different Supabase project:
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://rwthhbbknbvtguptlego.supabase.co
