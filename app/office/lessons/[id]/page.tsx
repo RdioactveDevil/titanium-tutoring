@@ -48,13 +48,18 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
   // Admin-only money data, fetched only for admins on the server.
   let adminFlags: { payTutor: boolean | null; overridden: boolean; charge: Map<string, boolean | null> } | null = null
+  let flagsFailed = false
   if (isAdmin) {
     const [l, ls] = await Promise.all([
       supabase.from('lessons').select('pay_tutor, flags_overridden').eq('id', id).maybeSingle(),
       supabase.from('lesson_students').select('student_id, charge').eq('lesson_id', id),
     ])
+    if (l.error || ls.error) {
+      console.error('lesson flags load failed', l.error?.code ?? ls.error?.code)
+      flagsFailed = true
+    }
     const rows = (ls.data ?? []) as { student_id: string; charge: boolean | null }[]
-    adminFlags = {
+    if (!flagsFailed) adminFlags = {
       payTutor: (l.data as { pay_tutor: boolean | null } | null)?.pay_tutor ?? null,
       overridden: !!(l.data as { flags_overridden: boolean } | null)?.flags_overridden,
       charge: new Map(rows.map((r) => [r.student_id, r.charge])),
@@ -120,8 +125,12 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
           </table>
         </div>
       )}
+      {flagsFailed && <p className="office-alert" role="alert">Could not load the charge and pay flags. Reload the page before changing them.</p>}
       {adminFlags && (
         <p>Pay tutor: <strong>{yn(adminFlags.payTutor)}</strong>{adminFlags.overridden && <> <span className="office-badge">Overridden</span></>}</p>
+      )}
+      {adminFlags && !lesson.class_id && !lesson.is_trial && roster.length > 0 && (
+        <p className="office-muted">One-off lessons have no price — add a charge on the family page if needed.</p>
       )}
 
       <h2 className="office-h2">{status === 'scheduled' ? 'Record this lesson' : 'Correct the record'}</h2>
@@ -129,6 +138,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         lessonId={id}
         allowFamily={allowFamily}
         recorded={status !== 'scheduled'}
+        started={new Date(lesson.starts_at).getTime() <= new Date(nowIso).getTime()}
         defaultStatus={defaultStatus}
         defaultCancelledBy={lesson.cancelled_by ?? (allowFamily ? 'family' : 'tutor')}
         defaultNoticeLocal={lesson.notice_at ? formatAdelaide(lesson.notice_at, LOCAL) : ''}

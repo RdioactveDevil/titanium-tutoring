@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/office/auth'
 import { listFamilies } from '@/lib/office/data/families'
-import { listTutors } from '@/lib/office/data/staff'
+import { listTutors, tutorLabel } from '@/lib/office/data/staff'
 import { formatAdelaide } from '@/lib/office/format'
 import { STAGES, type Enquiry, type EnquiryNote } from '@/lib/office/types'
 import ActionForm from '../../ActionForm'
@@ -23,7 +23,7 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
   const e = data as Enquiry
   const [notesRes, tutors, staffRes, families] = await Promise.all([
     supabase.from('enquiry_notes').select('*').eq('enquiry_id', id).order('created_at', { ascending: false }),
-    listTutors(supabase),
+    listTutors(supabase, { includeAdmins: true }),
     supabase.from('staff').select('id, full_name'),
     e.family_id ? Promise.resolve([]) : listFamilies(supabase, { status: 'active' }),
   ])
@@ -108,7 +108,7 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
             <label>Tutor
               <select name="tutor_id" defaultValue="" required>
                 <option value="" disabled>Choose a tutor</option>
-                {activeTutors.map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
+                {activeTutors.map((t) => <option key={t.id} value={t.id}>{tutorLabel(t)}</option>)}
               </select>
             </label>
             <label>Starts<input name="starts_at" type="datetime-local" required /></label>

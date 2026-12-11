@@ -19,19 +19,19 @@ insert into classes (id, name, kind, tutor_id, duration_minutes, starts_on) valu
   ('00000000-0000-0000-0000-0000000000c2', 'Group', 'group', '00000000-0000-0000-0000-0000000000a1', 60, '2027-01-01'),
   ('00000000-0000-0000-0000-0000000000c3', 'Three', 'one_to_one', '00000000-0000-0000-0000-0000000000a3', 60, '2027-01-01');
 
--- lessons 01..12 for tutor 1 (starts 2027-03-01 10:00 Adelaide); 10 is a trial with no class; 09 is group
+-- lessons 01..12 for tutor 1 (starts 2026-03-02 10:00 Adelaide, in the past: only started lessons can be marked happened); 10 is a trial with no class; 09 is group
 insert into lessons (id, class_id, tutor_id, starts_at, duration_minutes, is_trial)
 select ('00000000-0000-0000-0000-0000000001' || lpad(n::text, 2, '0'))::uuid,
        case when n = 10 then null when n = 9 then '00000000-0000-0000-0000-0000000000c2'::uuid
             else '00000000-0000-0000-0000-0000000000c1'::uuid end,
-       '00000000-0000-0000-0000-0000000000a1', '2027-03-01 10:00+10:30', 60, n = 10
+       '00000000-0000-0000-0000-0000000000a1', '2026-03-02 10:00+10:30', 60, n = 10
 from generate_series(1, 12) n;
 -- group lessons need distinct scheduled_for only when set; scheduled_for is null here.
 insert into lesson_students (lesson_id, student_id)
 select l.id, s.id from lessons l, students s
 where s.id = '00000000-0000-0000-0000-0000000000b1' or (l.id = '00000000-0000-0000-0000-000000000109' and s.id = '00000000-0000-0000-0000-0000000000b2');
 insert into lessons (id, class_id, tutor_id, starts_at, duration_minutes)
-  values ('00000000-0000-0000-0000-000000000113', '00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000a3', '2027-03-01 10:00+10:30', 60);
+  values ('00000000-0000-0000-0000-000000000113', '00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000a3', '2026-03-02 10:00+10:30', 60);
 insert into lesson_students (lesson_id, student_id) values
   ('00000000-0000-0000-0000-000000000113', '00000000-0000-0000-0000-0000000000b1');
 
@@ -58,7 +58,7 @@ end $$;
 do $$ begin
   perform public.record_lesson('00000000-0000-0000-0000-000000000103', 'happened',
     array['00000000-0000-0000-0000-0000000000b1']::uuid[],
-    jsonb_build_object('00000000-0000-0000-0000-0000000000b1', timestamptz '2027-03-01 10:00+10:30' - interval '23 hours'));
+    jsonb_build_object('00000000-0000-0000-0000-0000000000b1', timestamptz '2026-03-02 10:00+10:30' - interval '23 hours'));
   if not (select charge from lesson_students where lesson_id = '00000000-0000-0000-0000-000000000103') then
     raise exception 'absent_late_notice'; end if;
 end $$;
@@ -67,7 +67,7 @@ end $$;
 do $$ begin
   perform public.record_lesson('00000000-0000-0000-0000-000000000104', 'happened',
     array['00000000-0000-0000-0000-0000000000b1']::uuid[],
-    jsonb_build_object('00000000-0000-0000-0000-0000000000b1', timestamptz '2027-03-01 10:00+10:30' - interval '25 hours'));
+    jsonb_build_object('00000000-0000-0000-0000-0000000000b1', timestamptz '2026-03-02 10:00+10:30' - interval '25 hours'));
   if (select charge from lesson_students where lesson_id = '00000000-0000-0000-0000-000000000104') then
     raise exception 'absent_enough_notice: charged'; end if;
   if not (select pay_tutor from lessons where id = '00000000-0000-0000-0000-000000000104') then
@@ -77,7 +77,7 @@ end $$;
 -- family_cancel_1to1_enough
 do $$ begin
   perform public.record_lesson('00000000-0000-0000-0000-000000000105', 'cancelled', '{}', '{}', 'family',
-    timestamptz '2027-03-01 10:00+10:30' - interval '25 hours');
+    timestamptz '2026-03-02 10:00+10:30' - interval '25 hours');
   if (select pay_tutor from lessons where id = '00000000-0000-0000-0000-000000000105') then
     raise exception 'family_cancel_1to1_enough: pay'; end if;
   if (select charge from lesson_students where lesson_id = '00000000-0000-0000-0000-000000000105') then
@@ -89,7 +89,7 @@ end $$;
 -- family_cancel_1to1_late
 do $$ begin
   perform public.record_lesson('00000000-0000-0000-0000-000000000106', 'cancelled', '{}', '{}', 'family',
-    timestamptz '2027-03-01 10:00+10:30' - interval '23 hours');
+    timestamptz '2026-03-02 10:00+10:30' - interval '23 hours');
   if not (select pay_tutor from lessons where id = '00000000-0000-0000-0000-000000000106') then
     raise exception 'family_cancel_1to1_late: pay'; end if;
   if not (select charge from lesson_students where lesson_id = '00000000-0000-0000-0000-000000000106') then
@@ -181,7 +181,7 @@ select office_test.login('00000000-0000-0000-0000-0000000000a1');
 do $$ begin
   perform public.record_lesson('00000000-0000-0000-0000-000000000111', 'happened',
     array['00000000-0000-0000-0000-0000000000b1']::uuid[],
-    jsonb_build_object('00000000-0000-0000-0000-0000000000b1', timestamptz '2027-03-01 10:00+10:30' - interval '25 hours'));
+    jsonb_build_object('00000000-0000-0000-0000-0000000000b1', timestamptz '2026-03-02 10:00+10:30' - interval '25 hours'));
   if not (select charge from lesson_students where lesson_id = '00000000-0000-0000-0000-000000000111') then
     raise exception 'notice_setting_respected'; end if;
 end $$;
@@ -217,7 +217,7 @@ reset role;
 select office_test.login('00000000-0000-0000-0000-0000000000a1');
 do $$ declare n timestamptz; begin
   select notice_at into n from public.tutor_lesson_roster(array['00000000-0000-0000-0000-000000000104']::uuid[]);
-  if n is distinct from timestamptz '2027-03-01 10:00+10:30' - interval '25 hours' then
+  if n is distinct from timestamptz '2026-03-02 10:00+10:30' - interval '25 hours' then
     raise exception 'roster_returns_notice: wrong notice_at %', n; end if;
   if exists (select 1 from information_schema.parameters where specific_schema = 'public'
       and specific_name like 'tutor_lesson_roster%' and parameter_name = 'charge') then
@@ -232,7 +232,7 @@ select office_test.login('00000000-0000-0000-0000-0000000000a0');
 do $$ begin
   if (select charge from lesson_students where lesson_id = '00000000-0000-0000-0000-000000000104')
      or (select notice_at from lesson_students where lesson_id = '00000000-0000-0000-0000-000000000104')
-        is distinct from timestamptz '2027-03-01 10:00+10:30' - interval '25 hours' then
+        is distinct from timestamptz '2026-03-02 10:00+10:30' - interval '25 hours' then
     raise exception 'roster_returns_notice: re-save changed charge/notice'; end if;
 end $$;
 reset role;
@@ -240,5 +240,24 @@ select office_test.login('00000000-0000-0000-0000-0000000000a2');
 do $$ begin
   if (select count(*) from public.tutor_lesson_roster(array['00000000-0000-0000-0000-000000000104']::uuid[])) <> 0 then
     raise exception 'roster_returns_notice: other tutor sees roster'; end if;
+end $$;
+reset role;
+
+-- M1: a lesson that hasn't started can't be marked happened; it can still be cancelled ahead.
+reset role;
+insert into lessons (id, class_id, tutor_id, starts_at, duration_minutes) values
+  ('00000000-0000-0000-0000-000000000120', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', now() + interval '1 day', 60);
+insert into lesson_students (lesson_id, student_id) values
+  ('00000000-0000-0000-0000-000000000120', '00000000-0000-0000-0000-0000000000b1');
+select office_test.login('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  begin
+    perform public.record_lesson('00000000-0000-0000-0000-000000000120', 'happened');
+    raise exception 'future lesson marked happened';
+  exception when others then if sqlerrm <> 'lesson not started' then raise; end if; end;
+  perform public.record_lesson('00000000-0000-0000-0000-000000000120', 'cancelled', '{}', '{}', 'tutor');
+  if (select status from lessons where id = '00000000-0000-0000-0000-000000000120') <> 'cancelled' then
+    raise exception 'future lesson could not be cancelled';
+  end if;
 end $$;
 reset role;

@@ -39,3 +39,20 @@ export function addDays(ymd: string, n: number): string {
   if (!m) throw new Error("Invalid date");
   return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) + n * 86400000).toISOString().slice(0, 10);
 }
+
+const YMD = /^\d{4}-\d{2}-\d{2}$/;
+function isYmd(s: string | undefined): s is string {
+  if (!s || !YMD.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+/** A from/to filter from query input: invalid fields use the defaults; from > to uses both defaults and sets `reversed`. */
+export function pickDateRange(
+  rawFrom: string | undefined, rawTo: string | undefined, defaults: { from: string; to: string },
+): { from: string; to: string; reversed: boolean } {
+  const from = isYmd(rawFrom) ? rawFrom : defaults.from;
+  const to = isYmd(rawTo) ? rawTo : defaults.to;
+  if (from > to) return { ...defaults, reversed: true };
+  return { from, to, reversed: false };
+}

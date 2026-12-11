@@ -99,6 +99,7 @@ const RECORD_ERRORS: [string, string][] = [
   ['lesson not found', 'Lesson not found.'],
   ['invalid status', 'Choose whether the lesson happened or was cancelled.'],
   ['invalid cancelled_by', 'Choose who cancelled the lesson.'],
+  ['lesson not started', "This lesson hasn't started yet, so it can't be marked as happened. You can record a cancellation now."],
 ]
 
 /** Records a lesson as happened (with absences) or cancelled. Allowed for the lesson's tutor or an admin. */

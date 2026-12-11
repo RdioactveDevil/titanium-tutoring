@@ -11,9 +11,22 @@ export function currentRate(rates: Pick<TutorRate, "hourly_cents" | "effective_f
   return best ? best.hourly_cents : null;
 }
 
-export async function listTutors(supabase: SupabaseClient): Promise<(Staff & { currentRateCents: number | null })[]> {
+/** Picker label: active admins can teach too, and are marked as such. */
+export function tutorLabel(t: Pick<Staff, "full_name" | "role">): string {
+  return t.role === "admin" ? `${t.full_name} (admin)` : t.full_name;
+}
+
+/**
+ * Tutors with their current rate. With includeAdmins, active admins are listed as well, for
+ * pickers where the owner may teach (class tutor, cover, trial, calendar filter, pay).
+ */
+export async function listTutors(
+  supabase: SupabaseClient, opts: { includeAdmins?: boolean } = {},
+): Promise<(Staff & { currentRateCents: number | null })[]> {
+  const base = supabase.from("staff").select("*");
+  const filtered = opts.includeAdmins ? base.or("role.eq.tutor,and(role.eq.admin,active.eq.true)") : base.eq("role", "tutor");
   const [{ data: staff, error: e1 }, { data: rates, error: e2 }] = await Promise.all([
-    supabase.from("staff").select("*").eq("role", "tutor").order("full_name"),
+    filtered.order("full_name"),
     supabase.from("tutor_rates").select("*"),
   ]);
   if (e1) throw e1;

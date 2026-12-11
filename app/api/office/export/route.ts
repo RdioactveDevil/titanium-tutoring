@@ -1,14 +1,15 @@
 import { createOfficeClient } from '@/lib/office/supabase/server'
 import { toCsv } from '@/lib/office/csv'
 import { all, loadMoneyInput } from '@/lib/office/data/money'
-import { familyLedger, gstPart } from '@/lib/office/money'
+import { ADJUSTMENT_KIND_LABEL, familyLedger, gstPart, PAYMENT_METHOD_LABEL, type LedgerEntry } from '@/lib/office/money'
 import { adelaideDate } from '@/lib/office/time'
 import type { Expense, ExpenseCategory, Family, Payment } from '@/lib/office/types'
 import { dateYmd } from '@/lib/office/validation'
 
 const TYPES = ['payments', 'expenses', 'charges'] as const
 type ExportType = (typeof TYPES)[number]
-const METHODS: Record<string, string> = { bank_transfer: 'Bank transfer', cash: 'Cash', card: 'Card', other: 'Other' }
+const METHODS = PAYMENT_METHOD_LABEL
+const KIND_LABEL: Record<LedgerEntry['kind'], string> = { lesson: 'Lesson', term_fee: 'Term fee', hour_pack: 'Hour pack', adjustment: 'Adjustment', payment: 'Payment' }
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
 const text = (status: number, body: string) =>
@@ -18,7 +19,8 @@ export async function GET(request: Request) {
   const supabase = await createOfficeClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) return text(403, 'Forbidden')
-  const { data: staff } = await supabase.from('staff').select('role, active').eq('id', user.id).maybeSingle()
+  const { data: staff, error: staffError } = await supabase.from('staff').select('role, active').eq('id', user.id).maybeSingle()
+  if (staffError) console.error('office export staff check failed', staffError.code ?? 'unknown')
   if (!staff || !staff.active || staff.role !== 'admin') return text(403, 'Forbidden')
 
   const params = new URL(request.url).searchParams
@@ -80,7 +82,7 @@ export async function GET(request: Request) {
       )
       entries.sort((a, b) => cmp(a.date, b.date) || cmp(a.refId, b.refId) || cmp(a.kind, b.kind))
       const rows = entries.map((e) => ({
-        date: e.date, family: e.family, kind: e.kind.replace('_', ' '), label: e.label,
+        date: e.date, family: e.family, kind: e.adjustmentKind ? ADJUSTMENT_KIND_LABEL[e.adjustmentKind] : KIND_LABEL[e.kind], label: e.label,
         amount: e.amountCents, gst: gstPart(e.amountCents, input.gstRegistered),
       }))
       csv = toCsv(rows, [
@@ -88,7 +90,7 @@ export async function GET(request: Request) {
         { key: 'label', header: 'Label' }, { key: 'amount', header: 'Amount' }, { key: 'gst', header: 'GST' },
       ])
     }
-    return new Response('﻿' + csv, {
+    return new Response('\uFEFF' + csv, { // byte-order mark so Excel reads UTF-8
       status: 200,
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',

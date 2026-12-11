@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adelaideDate, localDateTimeToIso } from "../../lib/office/time";
+import { adelaideDate, localDateTimeToIso, pickDateRange } from "../../lib/office/time";
 
 describe("adelaideDate", () => {
   it("rolls into the next day during daylight saving (UTC+10:30)", () => {
@@ -25,5 +25,18 @@ describe("localDateTimeToIso", () => {
   });
   it("throws on a local time skipped by the spring-forward gap", () => {
     expect(() => localDateTimeToIso("2027-10-03T02:30")).toThrow();
+  });
+});
+
+describe("pickDateRange", () => {
+  const d = { from: "2027-01-01", to: "2027-01-31" };
+  it("uses valid dates as given", () => {
+    expect(pickDateRange("2027-02-01", "2027-02-10", d)).toEqual({ from: "2027-02-01", to: "2027-02-10", reversed: false });
+  });
+  it("falls back per field for missing or invalid input", () => {
+    expect(pickDateRange(undefined, "nope", d)).toEqual({ ...d, reversed: false });
+  });
+  it("uses the defaults and flags it when from is after to", () => {
+    expect(pickDateRange("2027-03-01", "2027-02-01", d)).toEqual({ ...d, reversed: true });
   });
 });

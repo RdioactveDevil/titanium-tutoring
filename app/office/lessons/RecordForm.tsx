@@ -23,10 +23,12 @@ type Props = {
   /** Adelaide local "now", used as the default notice time for a new cancellation. */
   nowLocal: string
   recorded: boolean
+  /** False before the lesson's start time: it can only be cancelled ahead, not marked happened. */
+  started: boolean
 }
 
-export default function RecordForm({ lessonId, allowFamily, students, defaultStatus, defaultCancelledBy, defaultNoticeLocal, nowLocal, recorded }: Props) {
-  const [status, setStatus] = useState<'happened' | 'cancelled'>(defaultStatus)
+export default function RecordForm({ lessonId, allowFamily, students, defaultStatus, defaultCancelledBy, defaultNoticeLocal, nowLocal, recorded, started }: Props) {
+  const [status, setStatus] = useState<'happened' | 'cancelled'>(started ? defaultStatus : 'cancelled')
   const [absent, setAbsent] = useState<Record<string, boolean>>(Object.fromEntries(students.map((s) => [s.id, s.absent])))
   const [notices, setNotices] = useState<Record<string, string>>(Object.fromEntries(students.map((s) => [s.id, s.noticeLocal])))
   const [noticeAt, setNoticeAt] = useState(defaultNoticeLocal)
@@ -40,8 +42,9 @@ export default function RecordForm({ lessonId, allowFamily, students, defaultSta
     <ActionForm action={recordLesson.bind(null, lessonId)} submitLabel={recorded ? 'Save correction' : 'Record lesson'} className="office-form office-record">
       <fieldset>
         <legend>What happened?</legend>
-        <label className="office-opt"><input type="radio" name="status" value="happened" checked={status === 'happened'} onChange={() => choose('happened')} /> Happened</label>
+        <label className="office-opt"><input type="radio" name="status" value="happened" checked={status === 'happened'} disabled={!started} onChange={() => choose('happened')} /> Happened</label>
         <label className="office-opt"><input type="radio" name="status" value="cancelled" checked={status === 'cancelled'} onChange={() => choose('cancelled')} /> Cancelled</label>
+        {!started && <p className="office-muted">This lesson hasn&apos;t started yet. You can record a cancellation now; mark it happened after it starts.</p>}
       </fieldset>
 
       {status === 'happened' && (

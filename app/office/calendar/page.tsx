@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { requireStaff } from '@/lib/office/auth'
 import { lessonRoster, listLessons } from '@/lib/office/data/lessons'
-import { listTutors } from '@/lib/office/data/staff'
+import { listTutors, tutorLabel } from '@/lib/office/data/staff'
 import { formatAdelaide } from '@/lib/office/format'
 import { addDays, adelaideDate, weekRange } from '@/lib/office/time'
 import type { Mode } from '@/lib/office/types'
@@ -40,7 +40,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   const [lessons, tutors, studentsRes] = await Promise.all([
     listLessons(supabase, { from, to, tutorId, studentId, mode, viewer: { id: staff.id, role: staff.role } }),
-    isAdmin ? listTutors(supabase) : Promise.resolve([]),
+    isAdmin ? listTutors(supabase, { includeAdmins: true }) : Promise.resolve([]),
     isAdmin
       ? supabase.from('students').select('id, first_name, last_name').eq('active', true).order('first_name')
       : Promise.resolve({ data: [] as { id: string; first_name: string; last_name: string | null }[] }),
@@ -80,7 +80,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <label>Tutor
             <select name="tutor" defaultValue={tutorId ?? ''}>
               <option value="">All tutors</option>
-              {tutors.map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
+              {tutors.map((t) => <option key={t.id} value={t.id}>{tutorLabel(t)}</option>)}
             </select>
           </label>
           <label>Student

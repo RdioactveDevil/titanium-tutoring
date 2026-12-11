@@ -4,7 +4,7 @@ The back office at `/office` uses its own free Supabase project, separate from G
 
 - Project: `titanium-tutoring-office` (ref `rwthhbbknbvtguptlego`), region Sydney (ap-southeast-2)
 - Organisation: Titanium Tutoring
-- Database migrations 1–4 are already applied.
+- Database migrations 1–7 (`supabase/migrations`) are applied by the developer. You don't need to run them.
 
 ## 1. Add the two settings wherever the site runs
 
@@ -57,14 +57,14 @@ Then follow "How a new staff member gets in" above with that email. After that, 
 
 ## 4. Backups
 
-The free plan has no downloadable backups, so a weekly encrypted backup runs as a GitHub Action (every Monday morning, Adelaide time). It needs two secrets in GitHub.
+The free plan has no downloadable backups, so a weekly encrypted backup runs as a GitHub Action every Monday at about 2:47am Adelaide time in daylight saving, 1:47am otherwise (GitHub sometimes starts it a little late). It needs two secrets in GitHub.
 
-1. **Get the connection string.** In the Supabase dashboard click **Connect**, choose **Session pooler**, and copy the connection string. Replace `[YOUR-PASSWORD]` with the database password. If you've forgotten it, reset it under **Project Settings → Database**.
+1. **Get the connection string.** In the Supabase dashboard click **Connect**, choose **Session pooler**, and copy the connection string. Replace `[YOUR-PASSWORD]`, including the square brackets, with the database password. If you've forgotten it, reset it under **Project Settings → Database**; when you choose the new one, use only letters and numbers (other characters would need special encoding in the connection string).
 2. **Choose a passphrase.** Make up a long one (a few random words strung together works well) and save it in your password manager now. **Without this passphrase the backups cannot be read.**
 3. **Add both as repository secrets.** In GitHub open the repo, then **Settings → Secrets and variables → Actions → New repository secret**. Add:
    - `OFFICE_DB_URL`: the connection string from step 1
    - `BACKUP_PASSPHRASE`: the passphrase from step 2
-4. **Run it once by hand.** Go to **Actions → Office backup → Run workflow**. Wait for it to finish and check it shows a green tick. If it is red, open the run: the first step says if a secret is missing.
+4. **Run it once by hand.** Go to **Actions → Office backup → Run workflow**. (The **Run workflow** button only appears once the back office code has been merged into the main branch.) Wait for it to finish and check it shows a green tick. If it is red, open the run: the first step says if a secret is missing.
 5. **Download a backup.** Open a finished run and look under **Artifacts** at the bottom. Backups are kept for 90 days.
 
 Receipt files are **not** in the backup. If you ever need them, download them from **Storage → receipts** in the Supabase dashboard.
@@ -77,11 +77,12 @@ For looking at old data or copying rows back:
    ```
    gpg -d tt-office-YYYY-MM-DD.sql.gpg > backup.sql
    ```
-2. Load it into a scratch Postgres 17 (this needs Docker), not the live project:
+2. Load it into a scratch Postgres 17 (this needs Docker), not the live project. Start the database in the background, wait about 10 seconds for it to start, then load the file:
    ```
-   docker run --rm -e POSTGRES_PASSWORD=x -p 5432:5432 postgres:17
+   docker run -d --name tt-restore -e POSTGRES_PASSWORD=x -p 5432:5432 postgres:17
    psql postgresql://postgres:x@localhost:5432/postgres -f backup.sql
    ```
+   Some errors about missing roles or the `auth` schema are normal (those belong to Supabase, not your data). When you're finished, remove it with `docker rm -f tt-restore`.
 3. Look at the data there and copy rows back as needed.
 
 For a full rebuild (for example, the project was lost), ask a developer. In short: create a new Supabase project, apply `supabase/migrations` in order, then load the `public` data from the scratch database into it (`pg_dump --data-only --schema=public`).
@@ -110,5 +111,5 @@ Do these in order:
 
 ## Free plan notes
 
-- A free project pauses after 7 days with no activity. You'll get an email first, and you can restore it from the dashboard. Normal weekly use keeps it awake, and so does the weekly backup.
+- A free project pauses after 7 days with no activity. You'll get an email first, and you can restore it from the dashboard. Normal weekly use of the back office keeps it awake.
 - The limits are 500 MB of database storage and 1 GB of file storage (receipts). That is plenty for years of a tutoring business.

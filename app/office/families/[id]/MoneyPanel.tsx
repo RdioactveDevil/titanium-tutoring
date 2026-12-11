@@ -1,5 +1,5 @@
 import { formatCents } from '@/lib/office/format'
-import type { LedgerEntry } from '@/lib/office/money'
+import { ADJUSTMENT_KIND_LABEL, PAYMENT_METHOD_LABEL, type LedgerEntry } from '@/lib/office/money'
 import ActionForm from '../../ActionForm'
 import { addOpeningBalance } from '../actions'
 import { addAdjustment, deleteAdjustment, deleteHourPack, deletePayment, recordPayment, sellHourPack } from '../money-actions'
@@ -8,7 +8,7 @@ import ConfirmDelete from '../../ConfirmDelete'
 export type MoneyStudent = { id: string; name: string; active: boolean; hoursLeft: number; showHours: boolean }
 export type MoneyPack = { id: string; studentId: string; soldOn: string; hours: number; priceCents: number; carryOver: boolean; note: string | null }
 
-const METHODS: [string, string][] = [['bank_transfer', 'Bank transfer'], ['cash', 'Cash'], ['card', 'Card'], ['other', 'Other']]
+const METHODS = Object.entries(PAYMENT_METHOD_LABEL)
 const KIND_LABEL: Record<LedgerEntry['kind'], string> = { lesson: 'Lesson', term_fee: 'Term fee', hour_pack: 'Hour pack', adjustment: 'Adjustment', payment: 'Payment' }
 
 export default function MoneyPanel({ familyId, ledger, students, packs, lowHours, hasOpening, today }: {
@@ -86,7 +86,7 @@ export default function MoneyPanel({ familyId, ledger, students, packs, lowHours
               return (
                 <tr key={`${e.kind}-${e.refId}`}>
                   <td>{e.date}</td>
-                  <td>{KIND_LABEL[e.kind]}</td>
+                  <td>{e.adjustmentKind ? ADJUSTMENT_KIND_LABEL[e.adjustmentKind] : KIND_LABEL[e.kind]}</td>
                   <td>{e.label}</td>
                   <td className={`office-num ${effect < 0 ? 'office-neg' : ''}`}>{effect < 0 ? `−${formatCents(-effect)}` : formatCents(effect)}</td>
                   <td>

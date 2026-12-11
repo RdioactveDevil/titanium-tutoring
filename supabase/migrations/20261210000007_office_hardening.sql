@@ -85,3 +85,101 @@ alter table public.enrolments
     class_id with =,
     daterange(starts_on, coalesce(ends_on, 'infinity'::date), '[]') with &&
   );
+
+-- M1. Recording ------------------------------------------------------------------------------
+-- A lesson can't be marked happened before it starts (cancelling ahead is still fine).
+-- Otherwise identical to migration 4.
+create or replace function public.record_lesson(
+  p_lesson_id uuid,
+  p_status text,
+  p_absent uuid[] default '{}',
+  p_absent_notice jsonb default '{}',
+  p_cancelled_by text default null,
+  p_notice_at timestamptz default null)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  l public.lessons%rowtype;
+  v_kind text;
+  v_window interval;
+  v_notice timestamptz;
+  v_enough boolean;
+  v_pay boolean;
+begin
+  select * into l from public.lessons where id = p_lesson_id for update;
+  if not found then raise exception 'lesson not found'; end if;
+  if not (public.is_admin() or (l.tutor_id = auth.uid() and public.is_staff())) then
+    raise exception 'forbidden';
+  end if;
+  if p_status not in ('happened', 'cancelled') then raise exception 'invalid status'; end if;
+  if p_status = 'happened' and l.starts_at > now() then raise exception 'lesson not started'; end if;
+  if p_status = 'cancelled' and p_cancelled_by is distinct from 'family'
+     and p_cancelled_by is distinct from 'tutor' and p_cancelled_by is distinct from 'tt' then
+    raise exception 'invalid cancelled_by';
+  end if;
+
+  select coalesce(c.kind, 'one_to_one') into v_kind
+    from (select 1) x left join public.classes c on c.id = l.class_id;
+  if p_status = 'cancelled' and p_cancelled_by = 'family' and v_kind = 'group' then
+    raise exception 'record absence instead';
+  end if;
+
+  select make_interval(hours => notice_hours) into v_window from public.settings where id = 1;
+  p_absent := coalesce(p_absent, '{}');
+  p_absent_notice := coalesce(p_absent_notice, '{}'::jsonb);
+
+  if p_status = 'happened' then
+    update public.lessons
+       set status = 'happened', cancelled_by = null, notice_at = null,
+           recorded_by = auth.uid(), recorded_at = now()
+     where id = l.id;
+
+    update public.lesson_students ls
+       set attendance = case when ls.student_id = any (p_absent) then 'absent' else 'present' end,
+           -- By design a student missing from p_absent_notice gets a null notice: callers
+           -- (including tutors correcting a record) always resend every absent student's notice.
+           notice_at = case when ls.student_id = any (p_absent)
+                            then (p_absent_notice ->> ls.student_id::text)::timestamptz end
+     where ls.lesson_id = l.id;
+
+    if not l.flags_overridden then
+      update public.lessons set pay_tutor = true where id = l.id;
+      update public.lesson_students ls
+         set charge = case
+           when l.is_trial then false
+           when ls.attendance = 'present' then true
+           when ls.notice_at is not null and l.starts_at - ls.notice_at >= v_window then false
+           else true end
+       where ls.lesson_id = l.id;
+    end if;
+  else
+    v_notice := coalesce(p_notice_at, now());
+    update public.lessons
+       set status = 'cancelled', cancelled_by = p_cancelled_by, notice_at = v_notice,
+           recorded_by = auth.uid(), recorded_at = now()
+     where id = l.id;
+
+    update public.lesson_students set attendance = null, notice_at = null where lesson_id = l.id;
+
+    if not l.flags_overridden then
+      if p_cancelled_by = 'family' then
+        v_enough := l.starts_at - v_notice >= v_window;
+        v_pay := not v_enough;
+      else
+        v_enough := true;
+        v_pay := false;
+      end if;
+      update public.lessons set pay_tutor = v_pay where id = l.id;
+      update public.lesson_students
+         set charge = case when l.is_trial then false else not v_enough end
+       where lesson_id = l.id;
+    end if;
+  end if;
+end $$;
+
+comment on function public.record_lesson(uuid, text, uuid[], jsonb, text, timestamptz) is
+  'Records a lesson as happened (with absences) or cancelled and sets charge/pay flags. Refuses happened before starts_at. An absent student with no key in p_absent_notice gets a null notice by design: callers always resend every notice.';
+
+revoke execute on function public.record_lesson(uuid, text, uuid[], jsonb, text, timestamptz) from public, anon;
+grant execute on function public.record_lesson(uuid, text, uuid[], jsonb, text, timestamptz) to authenticated;

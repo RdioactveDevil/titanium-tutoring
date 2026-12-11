@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { requireAdmin } from '@/lib/office/auth'
 import { listClasses, scheduleLabel } from '@/lib/office/data/classes'
-import { listTutors } from '@/lib/office/data/staff'
+import { listTutors, tutorLabel } from '@/lib/office/data/staff'
 import ActionForm from '../ActionForm'
 import { createOneOffLesson } from '../lessons/actions'
 
@@ -14,7 +14,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
   const { supabase } = await requireAdmin()
   const [classes, tutors, studentsRes] = await Promise.all([
     listClasses(supabase, { includeArchived: showArchived }),
-    listTutors(supabase),
+    listTutors(supabase, { includeAdmins: true }),
     supabase.from('students').select('id, first_name, last_name, families(parent_name)').eq('active', true).order('first_name'),
   ])
   const activeTutors = tutors.filter((t) => t.active)
@@ -58,7 +58,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
           <label>Tutor
             <select name="tutor_id" defaultValue="" required>
               <option value="" disabled>Choose a tutor</option>
-              {activeTutors.map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
+              {activeTutors.map((t) => <option key={t.id} value={t.id}>{tutorLabel(t)}</option>)}
             </select>
           </label>
           <label>Starts<input name="starts_at" type="datetime-local" required /></label>

@@ -41,6 +41,7 @@ export default async function FamiliesPage({ searchParams }: { searchParams: Pro
         <button className="office-btn" type="submit">Search</button>
         <Link className="office-btn office-btn-ghost" href="/office/families/new">New family</Link>
       </form>
+      {!owing && <p className="office-alert" role="alert">Could not load what each family owes, so the Owing column is blank. Reload to try again.</p>}
       <div className="office-table-wrap">
         <table className="office-table">
           <thead><tr><th>Parent</th><th>Students</th><th>Phone</th><th>Status</th><th className="office-num">Owing {owing && <Link href={`/office/families?${sortHref}`}>{sortOwing ? '(sorted: highest first; clear)' : '(sort: highest first)'}</Link>}</th></tr></thead>

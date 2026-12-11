@@ -3,9 +3,8 @@ import { requireStaff } from '@/lib/office/auth'
 import { all, loadMoneyInput, loadTutorPayInput } from '@/lib/office/data/money'
 import { formatAdelaide, formatCents } from '@/lib/office/format'
 import { tutorPay } from '@/lib/office/money'
-import { adelaideDate } from '@/lib/office/time'
+import { adelaideDate, pickDateRange } from '@/lib/office/time'
 import type { Class, Staff } from '@/lib/office/types'
-import { dateYmd } from '@/lib/office/validation'
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 
@@ -13,17 +12,17 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   const { supabase, staff } = await requireStaff()
   const sp = await searchParams
   const today = adelaideDate(new Date().toISOString())
-  const pick = (raw: string | undefined, fallback: string) => (raw && dateYmd.safeParse(raw).success ? raw : fallback)
-  const from = pick(one(sp.from), `${today.slice(0, 7)}-01`)
-  const to = pick(one(sp.to), today)
+  const { from, to, reversed } = pickDateRange(one(sp.from), one(sp.to), { from: `${today.slice(0, 7)}-01`, to: today })
   const isAdmin = staff.role === 'admin'
 
   let data
   try {
-    let tutors: Pick<Staff, 'id' | 'full_name' | 'active'>[] = []
+    let tutors: Pick<Staff, 'id' | 'full_name' | 'active' | 'role'>[] = []
     let tutorId = staff.id
     if (isAdmin) {
-      const { data: rows, error } = await supabase.from('staff').select('id, full_name, active').eq('role', 'tutor').order('full_name')
+      // Active admins who teach are paid like tutors (R30), so they are in the picker too.
+      const { data: rows, error } = await supabase.from('staff').select('id, full_name, active, role')
+        .or('role.eq.tutor,and(role.eq.admin,active.eq.true)').order('full_name')
       if (error) throw error
       tutors = (rows ?? []) as typeof tutors
       const wanted = one(sp.tutor)
@@ -50,12 +49,13 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   return (
     <section>
       <h1>{isAdmin ? 'Tutor pay' : 'My pay'}</h1>
+      {reversed && <p className="office-alert" role="alert">The from date was after the to date, so the default period is shown.</p>}
       <form method="get" className="office-form">
         <div className="office-form-grid">
           {isAdmin && (
             <label>Tutor
               <select name="tutor" defaultValue={tutorId}>
-                {tutors.map((t) => <option key={t.id} value={t.id}>{t.full_name}{t.active ? '' : ' (inactive)'}</option>)}
+                {tutors.map((t) => <option key={t.id} value={t.id}>{t.full_name}{t.role === 'admin' ? ' (admin)' : ''}{t.active ? '' : ' (inactive)'}</option>)}
               </select>
             </label>
           )}
@@ -67,7 +67,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
 
       <h2 className="office-h2">Total</h2>
       <p><strong>{pay.hours.toFixed(2)} hours</strong> · <strong>{formatCents(pay.payCents)}</strong></p>
-      <p className="office-muted">Before any employer on-costs. Only lessons marked as paid are counted.</p>
+      <p className="office-muted">Before any employer on-costs. Only lessons marked &apos;pay tutor&apos; are counted.</p>
 
       {pay.lessons.length === 0 ? <p className="office-muted">No paid lessons in this period.</p> : (
         <div className="office-table-wrap">

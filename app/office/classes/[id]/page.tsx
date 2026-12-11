@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/office/auth'
 import { getClassDetail, scheduleLabel } from '@/lib/office/data/classes'
 import { listUpcomingLessons } from '@/lib/office/data/lessons'
-import { listTutors } from '@/lib/office/data/staff'
+import { listTutors, tutorLabel } from '@/lib/office/data/staff'
 import { formatAdelaide, formatCents } from '@/lib/office/format'
 import { adelaideDate } from '@/lib/office/time'
 import ActionForm from '../../ActionForm'
@@ -24,7 +24,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   const detail = await getClassDetail(supabase, id)
   if (!detail) notFound()
   const { cls, enrolments, terms, studentOptions } = detail
-  const [allTutors, lessons] = await Promise.all([listTutors(supabase), listUpcomingLessons(supabase, id, 8)])
+  const [allTutors, lessons] = await Promise.all([listTutors(supabase, { includeAdmins: true }), listUpcomingLessons(supabase, id, 8)])
   const tutors = allTutors.filter((t) => t.active || t.id === cls.tutor_id)
   const activeTutors = allTutors.filter((t) => t.active)
   const tutorName = new Map(allTutors.map((t) => [t.id, t.full_name]))
@@ -133,7 +133,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
                   <td>
                     <ActionForm action={coverLesson.bind(null, l.id)} submitLabel="Cover" className="office-form-actions">
                       <select name="tutor_id" aria-label="Cover tutor" defaultValue={l.tutor_id}>
-                        {activeTutors.map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
+                        {activeTutors.map((t) => <option key={t.id} value={t.id}>{tutorLabel(t)}</option>)}
                       </select>
                     </ActionForm>
                   </td>

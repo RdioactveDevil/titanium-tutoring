@@ -1,7 +1,7 @@
 import { WEEKDAYS } from '@/lib/office/data/classes'
 import type { Class } from '@/lib/office/types'
 
-type Tutor = { id: string; full_name: string }
+type Tutor = { id: string; full_name: string; role?: 'admin' | 'tutor' }
 
 /** Shared class detail fields for the create and edit forms. */
 export default function ClassFields({ tutors, cls, today }: { tutors: Tutor[]; cls?: Class; today: string }) {
@@ -24,7 +24,7 @@ export default function ClassFields({ tutors, cls, today }: { tutors: Tutor[]; c
       <label>Tutor
         <select name="tutor_id" defaultValue={cls?.tutor_id ?? ''} required>
           <option value="" disabled>Choose a tutor</option>
-          {tutors.map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
+          {tutors.map((t) => <option key={t.id} value={t.id}>{t.role === 'admin' ? `${t.full_name} (admin)` : t.full_name}</option>)}
         </select>
       </label>
       <label>Weekday (Adelaide)

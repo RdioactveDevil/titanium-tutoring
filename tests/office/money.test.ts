@@ -413,3 +413,22 @@ describe("cashByMonth", () => {
     ]);
   });
 });
+
+describe("ledger labels (M5)", () => {
+  it("labels opening balances, adjustment kinds and payment methods in plain words", () => {
+    const input = fixture({
+      adjustments: [
+        { id: "a1", family_id: "f1", on_date: "2027-01-01", kind: "opening_balance", amount_cents: 500, note: null, created_at: NOW },
+        { id: "a2", family_id: "f1", on_date: "2027-01-02", kind: "opening_balance", amount_cents: 100, note: "From old system", created_at: NOW },
+        { id: "a3", family_id: "f1", on_date: "2027-01-03", kind: "credit", amount_cents: -100, note: null, created_at: NOW },
+      ],
+      payments: [{ ...payment("p1", "2027-01-04", 1000), method: "bank_transfer" }, { ...payment("p2", "2027-01-05", 1000), method: "weird" }],
+    });
+    const byRef = new Map(familyLedger(input, "f1").entries.map((e) => [e.refId, e]));
+    expect(byRef.get("a1")).toMatchObject({ label: "Opening balance", adjustmentKind: "opening_balance" });
+    expect(byRef.get("a2")?.label).toBe("Opening balance: From old system");
+    expect(byRef.get("a3")).toMatchObject({ label: "Credit", adjustmentKind: "credit" });
+    expect(byRef.get("p1")?.label).toBe("Payment (Bank transfer)");
+    expect(byRef.get("p2")?.label).toBe("Payment (weird)");
+  });
+});

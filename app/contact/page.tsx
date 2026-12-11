@@ -299,15 +299,6 @@ export default function Contact() {
                     <input type="text" name="name" placeholder="Your name" required />
                   </div>
                   <div className="form-group">
-                    <label>Student&apos;s First Name</label>
-                    <input type="text" name="student_first_name" placeholder="Optional" />
-                  </div>
-                </div>
-                <div style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }} aria-hidden="true">
-                  <label>Company<input type="text" name="company" tabIndex={-1} autoComplete="off" /></label>
-                </div>
-                <div className="form-row">
-                  <div className="form-group">
                     <label>Student Year Level</label>
                     <select name="year" required>
                       <option value="">Select year...</option>
@@ -330,6 +321,13 @@ export default function Contact() {
                       <option>NAPLAN</option>
                     </select>
                   </div>
+                </div>
+                <div className="form-group">
+                  <label>Student&apos;s First Name <span style={{ fontWeight: 400, color: 'var(--ink-3)' }}>(optional)</span></label>
+                  <input type="text" name="student_first_name" placeholder="Your child's first name" />
+                </div>
+                <div style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }} aria-hidden="true">
+                  <label>Company<input type="text" name="company" tabIndex={-1} autoComplete="off" /></label>
                 </div>
                 <div className="form-row">
                   <div className="form-group">

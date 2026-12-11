@@ -3,9 +3,8 @@ import { requireAdmin } from '@/lib/office/auth'
 import { all, loadMoneyInput } from '@/lib/office/data/money'
 import { formatCents } from '@/lib/office/format'
 import { cashByMonth, worth, type WorthKey } from '@/lib/office/money'
-import { adelaideDate } from '@/lib/office/time'
+import { adelaideDate, pickDateRange } from '@/lib/office/time'
 import type { Class, Expense, Staff, Student } from '@/lib/office/types'
-import { dateYmd } from '@/lib/office/validation'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const GROUPS: { value: WorthKey; label: string }[] = [
@@ -28,9 +27,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const { supabase } = await requireAdmin()
   const sp = await searchParams
   const today = adelaideDate(new Date().toISOString())
-  const pick = (raw: string | undefined, fallback: string) => (raw && dateYmd.safeParse(raw).success ? raw : fallback)
-  const from = pick(one(sp.from), monthStartBack(today, 11))
-  const to = pick(one(sp.to), today)
+  const { from, to, reversed } = pickDateRange(one(sp.from), one(sp.to), { from: monthStartBack(today, 11), to: today })
   const rawBy = one(sp.by)
   const by: WorthKey = GROUPS.find((g) => g.value === rawBy)?.value ?? 'class'
 
@@ -74,6 +71,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   return (
     <section>
       <h1>Money</h1>
+      {reversed && <p className="office-alert" role="alert">The from date was after the to date, so the default period is shown.</p>}
       <form method="get" className="office-form">
         <div className="office-form-grid">
           <label>From<input type="date" name="from" defaultValue={from} required /></label>

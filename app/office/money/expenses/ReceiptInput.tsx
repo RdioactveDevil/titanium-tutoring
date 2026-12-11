@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { createBrowserOfficeClient } from '@/lib/office/supabase/browser'
 import { fitWithin, gstIncluded, MAX_RECEIPT_BYTES, receiptPath } from '@/lib/office/receipt'
 import { parseDollarsToCents } from '@/lib/office/validation'
@@ -10,14 +10,16 @@ type Upload = { blob: Blob; fileName: string; contentType: string }
 
 /** Validate the picked file and shrink photos to a JPEG; PDFs pass through unchanged. Throws a user-facing message. */
 async function prepareReceipt(file: File): Promise<Upload> {
-  if (file.type === 'application/pdf') {
+  // Some phones and file pickers give PDFs an empty MIME type; trust the extension then.
+  if (file.type === 'application/pdf' || (file.type === '' && /\.pdf$/i.test(file.name))) {
     if (file.size > MAX_RECEIPT_BYTES) throw new Error('That PDF is over 5 MB. Please choose a smaller file.')
     return { blob: file, fileName: file.name, contentType: 'application/pdf' }
   }
   if (!file.type.startsWith('image/')) throw new Error('Receipts must be a photo or a PDF.')
   let bitmap: ImageBitmap
   try {
-    bitmap = await createImageBitmap(file)
+    // Apply the photo's EXIF rotation so receipts aren't stored sideways.
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
   } catch {
     throw new Error("This browser can't read that image (HEIC photos often can't be read outside Safari). Please choose a JPEG or PDF.")
   }
@@ -41,7 +43,6 @@ async function prepareReceipt(file: File): Promise<Upload> {
 }
 
 export default function ExpenseForm({ categories, today }: { categories: { id: string; name: string }[]; today: string }) {
-  const formRef = useRef<HTMLFormElement>(null)
   const [amount, setAmount] = useState('')
   const [gst, setGst] = useState('')
   const [pending, setPending] = useState(false)
@@ -93,7 +94,7 @@ export default function ExpenseForm({ categories, today }: { categories: { id: s
   }
 
   return (
-    <form ref={formRef} className="office-form" onSubmit={onSubmit}>
+    <form className="office-form" onSubmit={onSubmit}>
       <div className="office-form-grid">
         <label>Date<input name="spent_on" type="date" defaultValue={today} required /></label>
         <label>Amount ($)<input name="amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required /></label>
@@ -111,7 +112,7 @@ export default function ExpenseForm({ categories, today }: { categories: { id: s
         </label>
         <label>Supplier<input name="supplier" maxLength={120} /></label>
         <label>Note<input name="note" maxLength={500} /></label>
-        <label>Receipt (photo or PDF, optional)<input name="receipt" type="file" accept="image/*,application/pdf" /></label>
+        <label>Receipt (photo or PDF, optional)<input name="receipt" type="file" accept="image/*,application/pdf,.pdf" /></label>
       </div>
       <div className="office-form-actions">
         <button className="office-btn" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Add expense'}</button>

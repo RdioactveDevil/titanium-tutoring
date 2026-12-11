@@ -8,7 +8,7 @@ import { createClass } from '../actions'
 
 export default async function NewClassPage() {
   const { supabase } = await requireAdmin()
-  const tutors = (await listTutors(supabase)).filter((t) => t.active)
+  const tutors = (await listTutors(supabase, { includeAdmins: true })).filter((t) => t.active)
   return (
     <>
       <p className="office-muted"><Link href="/office/classes">← All classes</Link></p>

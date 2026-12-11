@@ -257,6 +257,16 @@ export interface LedgerEntry {
   amountCents: number;
   label: string;
   refId: string;
+  /** Set on adjustment entries only. */
+  adjustmentKind?: Adjustment["kind"];
+}
+
+export const PAYMENT_METHOD_LABEL: Record<string, string> = { bank_transfer: "Bank transfer", cash: "Cash", card: "Card", other: "Other" };
+export const ADJUSTMENT_KIND_LABEL: Record<Adjustment["kind"], string> = { opening_balance: "Opening balance", charge: "Charge", credit: "Credit" };
+
+function adjustmentLabel(a: Adjustment): string {
+  if (a.kind === "opening_balance") return a.note ? `Opening balance: ${a.note}` : "Opening balance";
+  return a.note ?? ADJUSTMENT_KIND_LABEL[a.kind] ?? a.kind;
 }
 
 export function familyLedger(
@@ -293,12 +303,12 @@ export function familyLedger(
 
   for (const a of input.adjustments) {
     if (a.family_id !== familyId) continue;
-    entries.push({ date: a.on_date, kind: "adjustment", amountCents: a.amount_cents, label: a.note ?? a.kind.replace("_", " "), refId: a.id });
+    entries.push({ date: a.on_date, kind: "adjustment", amountCents: a.amount_cents, label: adjustmentLabel(a), refId: a.id, adjustmentKind: a.kind });
   }
 
   for (const p of input.payments) {
     if (p.family_id !== familyId) continue;
-    entries.push({ date: p.received_on, kind: "payment", amountCents: p.amount_cents, label: `Payment (${p.method})`, refId: p.id });
+    entries.push({ date: p.received_on, kind: "payment", amountCents: p.amount_cents, label: `Payment (${PAYMENT_METHOD_LABEL[p.method] ?? p.method})`, refId: p.id });
   }
 
   entries.sort((a, b) => cmp(a.date, b.date) || cmp(a.kind, b.kind) || cmp(a.refId, b.refId));
