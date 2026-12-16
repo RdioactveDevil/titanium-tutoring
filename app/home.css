@@ -1,0 +1,558 @@
+/* Home page only. Everything is scoped under .home so nothing leaks into
+   the other marketing pages, which still use the shared globals.css styles. */
+
+.home {
+  --h-navy: #081e6d;
+  --h-board: #061859;
+  --h-gold: #f3be43;
+  --h-gilt: #d6a73b;
+  --h-paper: #ffffff;
+  --h-cool: #f1f4f9;
+  --h-ink: #0f1730;
+  --h-ink-2: #3b4565;
+  --h-ink-3: #5d6683;
+  --h-rule: #d9dfeb;
+  --h-pen: #2443a6;
+  --h-red: #c8372d;
+  --h-line: #cbd8ef;
+
+  background: var(--h-paper);
+  color: var(--h-ink);
+  font-family: var(--font-body);
+}
+
+.home h1,
+.home h2,
+.home h3 {
+  font-family: var(--font-body);
+  text-transform: none;
+}
+
+.home h2 {
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  color: var(--h-navy);
+  margin-bottom: 16px;
+}
+
+.home p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--h-ink-2);
+}
+
+.home a:focus-visible {
+  outline: 2px solid var(--h-navy);
+  outline-offset: 3px;
+}
+
+.h-wrap {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.h-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.h-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--h-navy);
+  text-decoration: underline;
+  text-decoration-color: var(--h-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.h-link:hover { text-decoration-color: var(--h-navy); }
+
+/* Buttons */
+.h-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 3px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.h-btn-gold { background: var(--h-gold); color: var(--h-navy); }
+.h-btn-gold:hover { background: #ffd062; }
+.h-btn-outline { color: #fff; border: 1px solid rgba(255, 255, 255, 0.45); }
+.h-btn-outline:hover { border-color: #fff; }
+.h-btn-navy { background: var(--h-navy); color: #fff; }
+.h-btn-navy:hover { background: #0d2a91; }
+.h-btn-plain { color: var(--h-navy); border: 1px solid var(--h-navy); }
+.h-btn-plain:hover { background: #fff; }
+
+/* ---------------------------------------------------------------
+   Hero: headline on the left, school honour board on the right
+   --------------------------------------------------------------- */
+.h-hero {
+  background: var(--h-navy);
+  padding: 88px 5% 96px;
+}
+.h-hero-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 72px;
+  align-items: center;
+}
+.h-hero h1 {
+  font-size: clamp(34px, 3.7vw, 50px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+  color: #fff;
+  max-width: 17em;
+  text-wrap: balance;
+  margin-bottom: 24px;
+}
+.home .h-hero-lead {
+  font-size: 19px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 32em;
+  margin-bottom: 36px;
+}
+.h-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.home .h-hero-phone {
+  margin-top: 20px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.h-hero-phone a {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(243, 190, 67, 0.7);
+  text-underline-offset: 4px;
+}
+.h-hero a:focus-visible,
+.h-board a:focus-visible { outline-color: var(--h-gold); }
+
+.h-board { margin: 0; }
+.h-board-frame {
+  background: var(--h-board);
+  border: 2px solid var(--h-gilt);
+  box-shadow:
+    inset 0 0 0 7px var(--h-board),
+    inset 0 0 0 8px rgba(214, 167, 59, 0.55),
+    0 30px 60px -30px rgba(0, 0, 0, 0.55);
+  padding: 40px 40px 36px;
+}
+.home .h-board-motto {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: 0.24em;
+  color: var(--h-gold);
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid rgba(214, 167, 59, 0.45);
+}
+.h-board-list { list-style: none; }
+.h-board-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  padding: 7px 0;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  color: var(--h-gold);
+  animation: h-letter 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(250ms + var(--i) * 90ms);
+}
+.h-board-name {
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+.h-board-result {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: rgba(243, 190, 67, 0.72);
+  text-align: right;
+}
+@keyframes h-letter {
+  from { opacity: 0; letter-spacing: 0.2em; }
+}
+.h-board figcaption {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+}
+.h-board figcaption a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(243, 190, 67, 0.7);
+  text-underline-offset: 4px;
+}
+
+/* ---------------------------------------------------------------
+   Press clipping
+   --------------------------------------------------------------- */
+.h-press { padding: 96px 5%; }
+.h-press-inner {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 72px;
+  align-items: center;
+}
+.h-clipping {
+  display: block;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  background: #fff;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 1px 2px rgba(15, 23, 48, 0.1), 0 18px 36px -18px rgba(15, 23, 48, 0.35);
+}
+.h-clipping img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+.h-press-text p { max-width: 34em; }
+.home .h-press-papers {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--h-ink-3);
+}
+
+/* ---------------------------------------------------------------
+   Programs
+   --------------------------------------------------------------- */
+.h-programs {
+  background: var(--h-cool);
+  padding: 96px 5%;
+}
+.h-programs-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 72px;
+}
+.h-programs-intro {
+  align-self: start;
+  position: sticky;
+  top: calc(var(--nav-h) + 32px);
+}
+.h-programs-intro p { max-width: 22em; }
+.h-programs-lists {
+  display: grid;
+  gap: 48px;
+}
+.h-program-group h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--h-ink-3);
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--h-navy);
+}
+.h-program-group ul { list-style: none; }
+.h-program-group li { border-bottom: 1px solid var(--h-rule); }
+.h-program {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  row-gap: 4px;
+  padding: 18px 0;
+  text-decoration: none;
+  color: inherit;
+}
+.h-program-name {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--h-navy);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 150ms;
+}
+.h-program:hover .h-program-name { text-decoration-color: var(--h-gold); }
+.h-program-years {
+  font-size: 15px;
+  color: var(--h-ink-3);
+  text-align: right;
+  align-self: baseline;
+}
+.h-program-desc {
+  grid-column: 1 / -1;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--h-ink-2);
+  max-width: 40em;
+}
+
+/* ---------------------------------------------------------------
+   Pólya worked example, on exercise-book paper
+   --------------------------------------------------------------- */
+.h-method { padding: 96px 5% 88px; }
+.h-method-head { margin-bottom: 40px; }
+.h-method-head p { max-width: 38em; }
+.h-method-head cite { font-style: italic; }
+
+.h-sheet {
+  --rule-gap: 32px;
+  position: relative;
+  padding: 24px 40px 32px 96px;
+  background-color: #fcfdff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--rule-gap) - 1px),
+    var(--h-line) calc(var(--rule-gap) - 1px) var(--rule-gap)
+  );
+  /* Shift the rules up so each one sits just under a line's baseline. */
+  background-position: 0 16px;
+  border: 1px solid var(--h-rule);
+}
+.h-sheet::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 64px;
+  width: 2px;
+  background: rgba(200, 55, 45, 0.55);
+}
+.home .h-sheet-q {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: var(--rule-gap);
+  color: var(--h-ink);
+  margin-bottom: var(--rule-gap);
+}
+.h-steps {
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 40px;
+}
+.h-steps li { counter-increment: step; }
+.h-steps h3 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: var(--rule-gap);
+  color: var(--h-navy);
+}
+.h-steps h3::before {
+  content: counter(step) '. ';
+  color: var(--h-ink-3);
+  font-weight: 600;
+}
+.home .h-steps p {
+  font-size: 15px;
+  line-height: var(--rule-gap);
+  min-height: calc(var(--rule-gap) * 3);
+}
+.h-work {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-variant-numeric: lining-nums;
+  line-height: var(--rule-gap);
+  color: var(--h-pen);
+  margin-top: var(--rule-gap);
+}
+.h-tick {
+  color: var(--h-red);
+  font-family: var(--font-body);
+  font-weight: 700;
+  margin-left: 6px;
+}
+.home .h-method-note {
+  margin-top: 28px;
+  max-width: 44em;
+}
+
+/* ---------------------------------------------------------------
+   Tutors
+   --------------------------------------------------------------- */
+.h-tutors {
+  padding: 0 5% 96px;
+}
+.h-tutors-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 72px;
+  align-items: center;
+  padding-top: 88px;
+  border-top: 1px solid var(--h-rule);
+}
+.h-tutors-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+}
+.h-tutors-text p { max-width: 30em; margin-bottom: 16px; }
+
+/* ---------------------------------------------------------------
+   Results
+   --------------------------------------------------------------- */
+.h-results {
+  background: var(--h-cool);
+  padding: 96px 5%;
+}
+.h-quotes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+  margin: 24px 0 40px;
+}
+.h-quote {
+  margin: 0;
+  padding-top: 20px;
+  border-top: 2px solid var(--h-navy);
+}
+.home .h-quote-result {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--h-navy);
+  margin-bottom: 14px;
+}
+.h-quote blockquote {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--h-ink);
+  margin: 0 0 16px;
+}
+.h-quote figcaption {
+  font-size: 15px;
+  color: var(--h-ink-3);
+}
+
+/* ---------------------------------------------------------------
+   GradeFarm
+   --------------------------------------------------------------- */
+.h-gf { padding: 96px 5%; }
+.h-gf-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 72px;
+  align-items: center;
+}
+.h-gf-text p { max-width: 32em; }
+.h-gf-card {
+  border: 1px solid var(--h-rule);
+  border-radius: 6px;
+  padding: 24px;
+  background: #fff;
+  box-shadow: 0 20px 40px -28px rgba(15, 23, 48, 0.35);
+}
+.home .h-gf-subject {
+  font-size: 14px;
+  color: var(--h-ink-3);
+  margin-bottom: 6px;
+}
+.home .h-gf-q {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--h-ink);
+  margin-bottom: 16px;
+}
+.h-gf-card ul { list-style: none; display: grid; gap: 8px; }
+.h-gf-card li {
+  padding: 10px 14px;
+  border: 1px solid var(--h-rule);
+  border-radius: 4px;
+  font-size: 15px;
+  color: var(--h-ink-2);
+}
+.h-gf-card li.is-correct {
+  border-color: #2f7a44;
+  background: #edf6ef;
+  color: #1d4f2c;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------
+   Closing call to action
+   --------------------------------------------------------------- */
+.h-cta {
+  background: var(--h-cool);
+  padding: 80px 5%;
+}
+.h-cta-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 48px;
+  align-items: center;
+}
+.h-cta-inner p { max-width: 34em; }
+.h-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------------------------------------------------------------
+   Responsive
+   --------------------------------------------------------------- */
+@media (max-width: 1000px) {
+  .h-hero-inner { grid-template-columns: 1fr; gap: 56px; }
+  .h-board { max-width: 560px; }
+  .h-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rule-gap) 40px; }
+  .h-gf-inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .h-gf-card { max-width: 420px; }
+}
+
+@media (max-width: 800px) {
+  .h-hero { padding: 56px 5% 64px; }
+  .h-press,
+  .h-programs,
+  .h-results,
+  .h-gf { padding-top: 64px; padding-bottom: 64px; }
+  .h-method { padding: 64px 5%; }
+  .h-tutors { padding-bottom: 64px; }
+  .h-tutors-inner { padding-top: 64px; }
+  .h-cta { padding: 56px 5%; }
+
+  .h-press-inner,
+  .h-programs-inner,
+  .h-tutors-inner,
+  .h-cta-inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .h-press-inner .h-clipping { max-width: 380px; }
+  .h-programs-intro { position: static; }
+  .h-quotes { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+}
+
+@media (max-width: 600px) {
+  .h-board-frame { padding: 28px 22px 24px; }
+  .h-board-name { font-size: 15px; letter-spacing: 0.06em; }
+  .h-board-result { font-size: 11px; }
+  .h-sheet { padding: 20px 20px 28px 52px; }
+  .h-sheet::before { left: 34px; }
+  .h-steps { grid-template-columns: minmax(0, 1fr); }
+  .home .h-steps p { min-height: 0; }
+  .h-program { grid-template-columns: minmax(0, 1fr); }
+  .h-program-years { text-align: left; }
+  .h-hero-actions .h-btn,
+  .h-cta-actions .h-btn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-board-list li { animation: none; }
+}
