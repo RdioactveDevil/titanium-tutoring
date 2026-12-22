@@ -162,7 +162,7 @@ export default function Home() {
   }, [])
 
   return (
-    <>
+    <div className="home">
       {/* HERO */}
       <section className="hero" id="home" onMouseMove={onHeroMove} onMouseLeave={onHeroLeave}>
         <canvas ref={canvasRef} className="hero-canvas" />
@@ -171,13 +171,9 @@ export default function Home() {
         <div className="hero-layout">
           {/* Left — content */}
           <div className="hero-inner">
-            <div className="hero-eyebrow">
-              <span className="hero-eyebrow-rule" />
-              VCE · SACE · NAPLAN · Selective Entry
-            </div>
             <h1>
               Through<br />hardships,<br />
-              <em>to the stars.</em>
+              <span className="hero-accent">to the stars.</span>
             </h1>
             <p className="hero-attr">Expert VCE, SACE &amp; NAPLAN tutoring in Adelaide and Melbourne.</p>
             <p className="hero-lead">
@@ -289,7 +285,6 @@ export default function Home() {
       <section className="services">
         <div className="services-inner">
           <div className="section-header fade-in">
-            <span className="eyebrow">Our Services</span>
             <h2 className="section-title">Programs We Run</h2>
             <p className="lead" style={{ marginTop: 14 }}>From Year 3 to Year 12 — plus specialist entry and medical admissions. Every program is built around George Pólya&apos;s problem-solving method.</p>
             <div className="section-rule" />
@@ -334,7 +329,6 @@ export default function Home() {
             </div>
           </div>
           <div className="why-content-col slide-right">
-            <span className="eyebrow">Why Titanium</span>
             <h2 className="section-title">Taught by Elite<br />Professionals</h2>
             <p className="lead" style={{ marginTop: 14 }}>Our team includes qualified teachers, university lecturers, and subject-area specialists — each selected for their academic credentials and proven ability to produce results.</p>
             <div className="why-grid">
@@ -360,9 +354,8 @@ export default function Home() {
       <section className="polya">
         <div className="polya-inner">
           <div className="section-header fade-in">
-            <span className="eyebrow">The Pólya Method</span>
             <h2 className="section-title">Understand. Plan. Execute. Reflect.</h2>
-            <p className="lead" style={{ marginTop: 14 }}>Inspired by George Pólya&apos;s <em>How to Solve It</em> — four steps we apply to every student, every week.</p>
+            <p className="lead" style={{ marginTop: 14 }}>Inspired by George Pólya&apos;s How to Solve It — four steps we apply to every student, every week.</p>
             <div className="section-rule" />
           </div>
           <div className="polya-grid">
@@ -386,8 +379,7 @@ export default function Home() {
       <section className="gf-spotlight">
         <div className="gf-spotlight-inner">
           <div>
-            <span className="gf-eyebrow">Also from Titanium Tutoring</span>
-            <div className="gf-wordmark">gradefarm<em>.</em></div>
+            <div className="gf-wordmark">gradefarm<span>.</span></div>
             <p className="gf-headline">The Study Platform That Adapts to You</p>
             <p className="gf-desc">gradefarm. learns what your student struggles with and keeps drilling until they don&apos;t. Built on the same principles as our tutoring sessions — adaptive, personalised, and free to start.</p>
             <div className="gf-pills">
@@ -439,7 +431,6 @@ export default function Home() {
       <section className="testimonials">
         <div className="testimonials-inner">
           <div className="section-header fade-in">
-            <span className="eyebrow">ATAR, Scholarship &amp; Medical Results</span>
             <h2 className="section-title">Champions in Their Own Right</h2>
             <div className="section-rule" />
           </div>
@@ -470,6 +461,6 @@ export default function Home() {
           <Link href="/contact" className="btn-gold">Book a Call</Link>
         </div>
       </div>
-    </>
+    </div>
   )
 }
