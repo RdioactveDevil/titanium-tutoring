@@ -3,14 +3,14 @@ import localFont from 'next/font/local'
 import ApplyForm from './ApplyForm'
 import Folders from './Folders'
 import Hero from './Hero'
-import { HOURLY, dollars, extras, extrasTotal, faqs } from './data'
+import { FOUNDING_HOURLY, FOUNDING_PLACES, HOURLY, WEEKLY_HOURS, dollars, extras, extrasTotal, faqs } from './data'
 import './medmaxxers.css'
 
 const sans = localFont({ src: './fonts/instrument-sans-latin-wght-normal.woff2', weight: '400 700', variable: '--mm-sans' })
 const hand = localFont({ src: './fonts/caveat-latin-wght-normal.woff2', weight: '400 700', variable: '--mm-hand', preload: false })
 
 const title = 'MedMaxxers | Year 12 Medicine Pathway in South Australia'
-const description = 'Methods, Chemistry and UCAT in one Year 12 program for South Australian students aiming for medicine. Three 1.5-hour classes a week at $55 an hour. Apply for 2027.'
+const description = 'Methods, Chemistry and UCAT in one Year 12 program for South Australian students aiming for medicine. Three 1.5-hour classes a week, from $55 an hour. Apply for 2027.'
 
 export const metadata: Metadata = {
   title: { absolute: `${title} | Titanium Tutoring` },
@@ -109,7 +109,7 @@ export default function MedMaxxers() {
         <div className="mm-in">
           <div className="mm-head">
             <h2>Included in your membership</h2>
-            <p>Everything here comes with your ${HOURLY} an hour. There&apos;s nothing extra to pay.</p>
+            <p>Everything here is included in the price of your classes. There&apos;s nothing extra to pay.</p>
           </div>
           <table className="mm-table">
             <thead>
@@ -149,8 +149,10 @@ export default function MedMaxxers() {
             </div>
             <div className="mm-ours">
               <h3>With MedMaxxers</h3>
-              <p className="mm-amount">${HOURLY}</p>
-              <p className="mm-per">an hour</p>
+              <p className="mm-amount">${FOUNDING_HOURLY}</p>
+              <p className="mm-per">an hour for the first {FOUNDING_PLACES} families</p>
+              <p className="mm-week">{dollars(FOUNDING_HOURLY * WEEKLY_HOURS)} a week for all three classes, locked in for all of 2027.</p>
+              <p className="mm-then">Once those places are gone, it&apos;s ${HOURLY} an hour, or {dollars(HOURLY * WEEKLY_HOURS)} a week.</p>
               <p className="mm-plus">Plus {dollars(extrasTotal)} of extras every term, for $0.</p>
               <a className="mm-btn mm-dark" href="#apply">Apply for 2027</a>
             </div>

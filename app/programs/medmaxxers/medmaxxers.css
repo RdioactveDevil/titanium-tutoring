@@ -103,7 +103,9 @@
   & .mm-regular li{padding:9px 0;border-top:1px solid rgba(255,255,255,.14)}
   & .mm-versus>.mm-ours{background:var(--mm-yellow);color:var(--mm-ink);padding-block:clamp(44px,6vw,84px)}
   & .mm-ours .mm-amount{font-size:clamp(120px,17vw,220px);line-height:.95;letter-spacing:-.055em;margin:8px 0 6px -.04em}
-  & .mm-plus{font-size:19px;font-weight:600}
+  & .mm-ours .mm-per{margin-bottom:10px}
+  & .mm-week,& .mm-then,& .mm-plus{font-size:19px;font-weight:600}
+  & .mm-then{margin:14px 0;padding:14px 0;border-block:1.5px solid rgba(16,24,48,.3)}
   & .mm-ours .mm-btn{margin-top:22px}
 
   /* Apply */
