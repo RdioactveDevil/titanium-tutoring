@@ -1,15 +1,12 @@
 'use client'
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import SummitHero from './components/SummitHero'
 import { homeTestimonials, catLabel } from './data/testimonials'
 
 export default function Home() {
   const didCount = useRef(false)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const mouseRef = useRef({ x: -1000, y: -1000 })
-  const smoothRef = useRef({ x: -1000, y: -1000 })
-  const glowRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const revealObs = new IntersectionObserver(
@@ -49,181 +46,12 @@ export default function Home() {
       cObs.observe(statsTrigger)
     }
 
-    const canvas = canvasRef.current
-    if (!canvas) return () => revealObs.disconnect()
-    const ctx = canvas.getContext('2d')!
-    let animId: number
-
-    const resize = () => {
-      canvas.width = canvas.offsetWidth
-      canvas.height = canvas.offsetHeight
-    }
-    resize()
-    window.addEventListener('resize', resize)
-
-    type Pt = { x: number; y: number; vx: number; vy: number; r: number; o: number; layer: number }
-    const N = 65
-    let pts: Pt[] = []
-    const init = () => {
-      pts = Array.from({ length: N }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: (Math.random() - 0.5) * 0.16,
-        r: Math.random() * 1.5 + 0.4,
-        o: Math.random() * 0.4 + 0.12,
-        layer: Math.random() * 3 + 1,
-      }))
-    }
-    init()
-
-    const tick = () => {
-      const W = canvas.width, H = canvas.height
-      ctx.clearRect(0, 0, W, H)
-
-      const tx = mouseRef.current.x, ty = mouseRef.current.y
-      smoothRef.current.x += (tx - smoothRef.current.x) * 0.07
-      smoothRef.current.y += (ty - smoothRef.current.y) * 0.07
-      const mx = smoothRef.current.x, my = smoothRef.current.y
-
-      if (mx > 0) {
-        const g = ctx.createRadialGradient(mx, my, 0, mx, my, 420)
-        g.addColorStop(0, 'rgba(243,190,67,0.07)')
-        g.addColorStop(0.45, 'rgba(243,190,67,0.025)')
-        g.addColorStop(1, 'rgba(0,0,0,0)')
-        ctx.fillStyle = g
-        ctx.fillRect(0, 0, W, H)
-      }
-
-      for (const p of pts) {
-        const parallaxX = mx > 0 ? (mx - W / 2) / W * p.layer * 14 : 0
-        const parallaxY = my > 0 ? (my - H / 2) / H * p.layer * 10 : 0
-        const px = ((p.x + parallaxX) % W + W) % W
-        const py = ((p.y + parallaxY) % H + H) % H
-
-        const dx = px - mx, dy = py - my
-        const dist = Math.sqrt(dx * dx + dy * dy)
-        const glow = mx > 0 ? Math.max(0, 1 - dist / 170) : 0
-
-        ctx.beginPath()
-        ctx.arc(px, py, p.r + glow * 2.2, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(243,190,67,${p.o + glow * 0.55})`
-        ctx.fill()
-
-        p.x += p.vx
-        p.y += p.vy
-        if (p.x < 0) p.x = W
-        if (p.x > W) p.x = 0
-        if (p.y < 0) p.y = H
-        if (p.y > H) p.y = 0
-      }
-
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y
-          const d = Math.sqrt(dx * dx + dy * dy)
-          if (d < 115) {
-            ctx.beginPath()
-            ctx.strokeStyle = `rgba(243,190,67,${0.09 * (1 - d / 115)})`
-            ctx.lineWidth = 0.5
-            ctx.moveTo(pts[i].x, pts[i].y)
-            ctx.lineTo(pts[j].x, pts[j].y)
-            ctx.stroke()
-          }
-        }
-      }
-
-      animId = requestAnimationFrame(tick)
-    }
-    tick()
-
-    return () => {
-      cancelAnimationFrame(animId)
-      window.removeEventListener('resize', resize)
-      revealObs.disconnect()
-    }
-  }, [])
-
-  const onHeroMove = useCallback((e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    mouseRef.current = { x, y }
-    if (glowRef.current) {
-      glowRef.current.style.left = x + 'px'
-      glowRef.current.style.top = y + 'px'
-      glowRef.current.style.opacity = '1'
-    }
-  }, [])
-
-  const onHeroLeave = useCallback(() => {
-    mouseRef.current = { x: -1000, y: -1000 }
-    if (glowRef.current) glowRef.current.style.opacity = '0'
+    return () => revealObs.disconnect()
   }, [])
 
   return (
     <div className="home">
-      {/* HERO */}
-      <section className="hero" id="home" onMouseMove={onHeroMove} onMouseLeave={onHeroLeave}>
-        <canvas ref={canvasRef} className="hero-canvas" />
-        <div ref={glowRef} className="hero-cursor-glow" />
-
-        <div className="hero-layout">
-          {/* Left — content */}
-          <div className="hero-inner">
-            <h1>
-              Through<br />hardships,<br />
-              <span className="hero-accent">to the stars.</span>
-            </h1>
-            <p className="hero-attr">Expert VCE, SACE &amp; NAPLAN tutoring in Adelaide and Melbourne.</p>
-            <p className="hero-lead">
-              Personalised tutoring — strategy-first, results-driven — for students who refuse to settle.
-            </p>
-            <div className="hero-actions">
-              <Link href="/contact" className="btn-gold">Book a Call</Link>
-              <Link href="/programs" className="btn-ghost-light">Explore Our Tutoring Programs →</Link>
-            </div>
-          </div>
-
-          {/* Right — orbital, centred beside the text */}
-          <div className="hero-visual" aria-hidden="true">
-            <div className="hero-math hero-math-1">∫ f(x) dx</div>
-            <div className="hero-math hero-math-2">a² + b² = c²</div>
-            <div className="hero-math hero-math-3">∇²φ = 0</div>
-            <div className="hero-math hero-math-4">lim<sub>x→∞</sub></div>
-            <div className="hero-math hero-math-5">e<sup>iπ</sup> + 1 = 0</div>
-            <svg viewBox="0 0 420 420" className="hero-orbital-svg">
-              <defs>
-                <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="rgba(243,190,67,0.9)" />
-                  <stop offset="60%" stopColor="rgba(243,190,67,0.3)" />
-                  <stop offset="100%" stopColor="rgba(243,190,67,0)" />
-                </radialGradient>
-                <filter id="glow">
-                  <feGaussianBlur stdDeviation="3" result="blur" />
-                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-              </defs>
-              <g className="orbit-group-1">
-                <ellipse cx="210" cy="210" rx="190" ry="74" fill="none" stroke="rgba(243,190,67,0.22)" strokeWidth="1" />
-                <circle cx="400" cy="210" r="5" fill="#F3BE43" filter="url(#glow)" />
-              </g>
-              <g className="orbit-group-2">
-                <ellipse cx="210" cy="210" rx="142" ry="56" fill="none" stroke="rgba(243,190,67,0.35)" strokeWidth="1" />
-                <circle cx="352" cy="210" r="3.5" fill="#F3BE43" opacity="0.75" filter="url(#glow)" />
-              </g>
-              <g className="orbit-group-3">
-                <ellipse cx="210" cy="210" rx="94" ry="37" fill="none" stroke="rgba(243,190,67,0.55)" strokeWidth="1" />
-                <circle cx="304" cy="210" r="2.5" fill="#F3BE43" opacity="0.55" />
-              </g>
-              <circle cx="210" cy="210" r="28" fill="url(#starGlow)" className="star-pulse" />
-              <circle cx="210" cy="210" r="8" fill="#F3BE43" filter="url(#glow)" />
-              <line x1="210" y1="50" x2="210" y2="370" stroke="rgba(243,190,67,0.07)" strokeWidth="1" strokeDasharray="4 8" />
-              <line x1="20" y1="210" x2="400" y2="210" stroke="rgba(243,190,67,0.07)" strokeWidth="1" strokeDasharray="4 8" />
-            </svg>
-          </div>
-        </div>
-      </section>
+      <SummitHero />
 
       {/* ACHIEVEMENT TICKER */}
       {(() => {
