@@ -134,15 +134,21 @@ export default function MedMaxxers() {
 
       <section id="founder" className="mm-founder">
         <div className="mm-in">
-          <Image src="/medmaxxers/founder.jpg" alt="Dr Adhyayan Verma, smiling, with a stethoscope around his neck" width={428} height={566} unoptimized />
-          <div>
-            <h2>A note from our founder</h2>
-            <p>I did Methods, Chemistry and the UCAT too, so I know how much it is to carry at once.</p>
-            <p>I&apos;m a doctor now, and MedMaxxers is the program I would have wanted: all three subjects planned together, with people around you chasing the same goal.</p>
-            <p>I run the monthly mentoring myself. Students can ask me about the UCAT, applications, interviews, or what medicine is really like.</p>
-            <p>I can&apos;t promise your child a place in medicine. I can promise they won&apos;t have to work it out alone.</p>
-            <p className="mm-sign">Adhyayan</p>
-            <p className="mm-who"><b>Dr Adhyayan Verma, MD</b>Founder, Titanium Tutoring</p>
+          <h2>I was you.</h2>
+          <div className="mm-letter">
+            <Image src="/medmaxxers/founder.webp" alt="Dr Adhyayan Verma, smiling, with a stethoscope around his neck" width={408} height={682} unoptimized />
+            <div>
+              <p className="mm-lead">Dear student, my name is Adhyayan Verma. I sat Methods, Chemistry and the UCAT, and now I&apos;m a doctor.</p>
+              <p>Since then, my team and I have tutored hundreds of students. We found that getting into medicine has a trifecta:</p>
+              <ul>
+                <li className="mm-k0">Methods</li>
+                <li className="mm-k1">Chemistry</li>
+                <li className="mm-k2">UCAT</li>
+              </ul>
+              <p>So we put all three in one room, with one plan, and people who want it as much as you do.</p>
+              <p className="mm-end">One day, I&apos;d like to call you a colleague.</p>
+              <p className="mm-who"><b>Dr Adhyayan Verma, MD</b>Founder, Titanium Tutoring</p>
+            </div>
           </div>
         </div>
       </section>
