@@ -89,6 +89,16 @@
   & .mm-table tfoot td:last-child{padding-right:26px;border-radius:0 8px 8px 0}
   & .mm-table tfoot td b{color:inherit;font-size:clamp(34px,4.6vw,58px);line-height:1}
 
+  /* Founder's note */
+  & .mm-founder{background:var(--mm-paper);color:var(--mm-ink)}
+  & .mm-founder .mm-in{display:grid;grid-template-columns:minmax(0,428px) 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+  & .mm-founder img{width:100%;max-width:428px;height:auto;border-radius:6px}
+  & .mm-founder h2{margin-bottom:22px}
+  & .mm-founder p{font-size:19px;margin-bottom:16px;max-width:54ch}
+  & .mm-founder .mm-sign{font:700 52px/1 var(--mm-hand),cursive;color:var(--mm-blue);margin:26px 0 8px}
+  & .mm-founder .mm-who{margin:0;color:var(--mm-soft);font-size:17px}
+  & .mm-who b{display:block;color:var(--mm-ink);font-size:20px}
+
   /* Price */
   & .mm-price{background:var(--mm-blue)}
   & .mm-price .mm-head p{color:#dbe3ff}
@@ -148,7 +158,7 @@
     & .mm-tabs{gap:3px;height:62px}
     & .mm-tabs button{height:52px}
     & .mm-tabs [aria-selected=true]{height:62px}
-    & .mm-versus,& .mm-apply{grid-template-columns:minmax(0,1fr)}
+    & .mm-versus,& .mm-apply,& .mm-founder .mm-in{grid-template-columns:minmax(0,1fr)}
     & .mm-months{font-size:14px}
     & .mm-months>span{padding:0;text-align:center}
     & .mm-months span span{display:none}
