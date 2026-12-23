@@ -134,7 +134,7 @@ export default function MedMaxxers() {
 
       <section id="founder" className="mm-founder">
         <div className="mm-in">
-          <Image src="/medmaxxers/dr-adhyayan-verma.jpg" alt="Dr Adhyayan Verma in his graduation gown, holding his Flinders University degree" width={1229} height={1382} sizes="(max-width: 820px) 90vw, 480px" />
+          <Image src="/medmaxxers/founder.jpg" alt="Dr Adhyayan Verma, smiling, with a stethoscope around his neck" width={428} height={566} unoptimized />
           <div>
             <h2>A note from our founder</h2>
             <p>I did Methods, Chemistry and the UCAT too, so I know how much it is to carry at once.</p>

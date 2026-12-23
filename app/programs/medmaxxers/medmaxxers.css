@@ -91,8 +91,8 @@
 
   /* Founder's note */
   & .mm-founder{background:var(--mm-paper);color:var(--mm-ink)}
-  & .mm-founder .mm-in{display:grid;grid-template-columns:minmax(0,480px) 1fr;gap:clamp(32px,5vw,72px);align-items:center}
-  & .mm-founder img{width:100%;height:auto;border-radius:6px}
+  & .mm-founder .mm-in{display:grid;grid-template-columns:minmax(0,428px) 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+  & .mm-founder img{width:100%;max-width:428px;height:auto;border-radius:6px}
   & .mm-founder h2{margin-bottom:22px}
   & .mm-founder p{font-size:19px;margin-bottom:16px;max-width:54ch}
   & .mm-founder .mm-sign{font:700 52px/1 var(--mm-hand),cursive;color:var(--mm-blue);margin:26px 0 8px}
