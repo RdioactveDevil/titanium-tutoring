@@ -772,3 +772,7 @@ footer{background:var(--navy);padding:56px 5% 32px;border-top:1px solid rgba(243
 
 /* HOME — sentence/title case instead of all caps. Scoped because most of these classes are shared with other pages. */
 .home :is(.section-title,.ticker-label,.as-featured-label,.service-num,.service-card h3,.polya-card h3,.polya-step,.why-badge-lbl,.gf-headline,.testimonial-cat,.testimonial-badge,.motto-display,.motto-sub){text-transform:none;letter-spacing:0.01em}
+
+/* Shown only if a form's scripts haven't started after a few seconds */
+.send-fallback{font-size:15px;line-height:1.5;height:0;overflow:hidden;visibility:hidden;animation:sendFallback 1ms 5s forwards}
+@keyframes sendFallback{to{height:auto;visibility:visible}}

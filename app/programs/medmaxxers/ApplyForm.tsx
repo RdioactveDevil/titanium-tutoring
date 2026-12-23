@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import SendButton from '@/app/components/SendButton'
 import { sendEnquiry } from '@/app/components/sendEnquiry'
 
 export default function ApplyForm() {
@@ -25,7 +26,7 @@ export default function ApplyForm() {
   }
 
   return (
-    <form className="mm-form" onSubmit={onSubmit}>
+    <form className="mm-form" method="post" onSubmit={onSubmit}>
       <h3>Apply for 2027</h3>
       <input type="hidden" name="subject" value="MedMaxxers 2027 application" />
       <input type="hidden" name="state" value="South Australia" />
@@ -53,7 +54,7 @@ export default function ApplyForm() {
       {status === 'error' && (
         <p className="mm-error" role="alert">That didn&apos;t send. Please try again, or email us at <a href="mailto:contact@titaniumtutoring.com">contact@titaniumtutoring.com</a>.</p>
       )}
-      <button className="mm-btn mm-gold" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send application'}</button>
+      <SendButton className="mm-btn mm-gold" sending={status === 'sending'}>Send application</SendButton>
     </form>
   )
 }
