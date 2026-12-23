@@ -56,27 +56,28 @@ function mountSummit(hero: HTMLElement, canvas: HTMLCanvasElement) {
     canvas.height = H * dpr
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     layers = [0, 1, 2, 3].map(i => {
-      const height = H * (0.25 - 0.03 * i)
+      const height = H * (0.3 - 0.03 * i)
       const scale = ((2.6 + i * 0.9) * W) / 1280
       const heights: number[] = []
       for (let x = -MARGIN; x <= W + MARGIN; x += STEP) heights.push(ridgeNoise(((x + 400) / W) * scale, i + 3) * height)
-      return { heights, baseY: H * (0.79 + i * 0.075), parallax: 24 + i * 46, color: '', rim: i }
+      return { heights, baseY: H * (0.86 + i * 0.065), parallax: 24 + i * 46, color: '', rim: i }
     })
     if (!p.moved) {
       p.x = p.sx = W * 0.86
       p.y = p.sy = W < 700 ? 34 : H * 0.3
     }
-    if (calm || !frame) draw(0)
+    if (calm || !frame) draw()
   }
 
-  const draw = (t: number) => {
+  const draw = () => {
     const mx = p.sx / W - 0.5
-    const dawn = clamp(1.15 - p.sy / H, 0, 1) // 0 = night, 1 = daybreak
+    // 0 = night, 1 = daybreak. Kept to a narrow band so the sky shifts gently.
+    const dawn = clamp(1 - p.sy / H, 0, 1) * 0.4 + 0.5
 
     const sky = ctx.createLinearGradient(0, 0, 0, H * 0.95)
     sky.addColorStop(0, css(mix([4, 13, 52], [8, 30, 109], dawn)))
     sky.addColorStop(0.5, css(mix([6, 20, 78], [24, 50, 140], dawn)))
-    sky.addColorStop(0.74, css(mix([10, 30, 104], [150, 100, 112], dawn)))
+    sky.addColorStop(0.76, css(mix([10, 30, 104], [150, 100, 112], dawn)))
     sky.addColorStop(0.88, css(mix([14, 38, 122], [243, 190, 67], dawn)))
     ctx.fillStyle = sky
     ctx.fillRect(0, 0, W, H)
@@ -92,14 +93,14 @@ function mountSummit(hero: HTMLElement, canvas: HTMLCanvasElement) {
 
     const sx = p.sx, sy = Math.min(p.sy, H * 0.84)
     const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.3 + 120)
-    glow.addColorStop(0, 'rgba(255,226,150,0.55)')
-    glow.addColorStop(0.18, 'rgba(243,190,67,0.24)')
+    glow.addColorStop(0, 'rgba(255,226,150,0.16)')
+    glow.addColorStop(0.18, 'rgba(243,190,67,0.09)')
     glow.addColorStop(1, 'rgba(243,190,67,0)')
     ctx.fillStyle = glow
     ctx.fillRect(0, 0, W, H)
 
-    const r = 24 + (calm ? 0 : Math.sin(t * 2) * 2)
-    ctx.fillStyle = '#ffe9b0'
+    const r = 18
+    ctx.fillStyle = 'rgba(255,233,176,0.3)'
     ctx.beginPath()
     for (let i = 0; i < 8; i++) {
       const a = (i * TAU) / 8 - TAU / 4, q = i % 2 ? r * 0.3 : r
@@ -128,7 +129,7 @@ function mountSummit(hero: HTMLElement, canvas: HTMLCanvasElement) {
         const x = x0 + j * STEP, y = l.baseY - l.heights[j]
         const lit = 1 - Math.hypot(x - sx, (y - sy) * 0.8) / reach
         if (lit <= 0) continue
-        ctx.strokeStyle = `rgba(255,220,140,${lit * (0.95 - i * 0.12)})`
+        ctx.strokeStyle = `rgba(255,220,140,${lit * (0.45 - i * 0.07)})`
         ctx.beginPath()
         ctx.moveTo(x - STEP, l.baseY - l.heights[j - 1])
         ctx.lineTo(x, y)
@@ -145,13 +146,13 @@ function mountSummit(hero: HTMLElement, canvas: HTMLCanvasElement) {
     if (!p.active && (!p.moved || now - p.leftAt > 2500)) {
       // Keep clear of the text: beside it on wide screens, above it on phones.
       const narrow = W < 700
-      p.x = W * (narrow ? 0.5 + 0.38 * Math.cos(t * 0.3) : 0.86 + 0.06 * Math.cos(t * 0.3))
-      p.y = narrow ? 34 + 8 * Math.sin(t * 0.5) : H * (0.3 + 0.16 * Math.sin(t * 0.5))
+      p.x = W * (narrow ? 0.5 + 0.38 * Math.cos(t * 0.12) : 0.86 + 0.05 * Math.cos(t * 0.12))
+      p.y = narrow ? 34 + 6 * Math.sin(t * 0.2) : H * (0.26 + 0.08 * Math.sin(t * 0.2))
     }
-    const k = 1 - Math.pow(p.active ? 0.86 : 0.96, dt * 60)
+    const k = 1 - Math.pow(p.active ? 0.955 : 0.98, dt * 60)
     p.sx += (p.x - p.sx) * k
     p.sy += (p.y - p.sy) * k
-    draw(t)
+    draw()
     frame = requestAnimationFrame(tick)
   }
 
@@ -212,9 +213,8 @@ export default function SummitHero() {
           Through hardships,{' '}
           <span className="hero-accent">to the stars.</span>
         </h1>
-        <p className="hero-attr">Expert VCE, SACE &amp; NAPLAN tutoring in Adelaide and Melbourne.</p>
         <p className="hero-lead">
-          Personalised tutoring — strategy‑first, results‑driven — for students who refuse to settle.
+          Expert VCE, SACE and NAPLAN tutoring in Adelaide and Melbourne, for students who refuse to settle.
         </p>
         <div className="hero-actions">
           <Link href="/contact" className="hero-cta">
