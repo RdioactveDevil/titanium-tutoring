@@ -1,6 +1,11 @@
 import type { IconName } from './Icon'
 
-export const HOURLY = 55
+/** Standard price, and the price for the first FOUNDING_PLACES families, locked in for 2027. */
+export const HOURLY = 60
+export const FOUNDING_HOURLY = 55
+export const FOUNDING_PLACES = 10
+/** Three 1.5-hour classes. */
+export const WEEKLY_HOURS = 4.5
 
 type Feature = { icon: IconName; title: string; text: string }
 
@@ -78,10 +83,11 @@ export const extras: { name: string; text: string; value?: number }[] = [
 
 export const extrasTotal = extras.reduce((sum, e) => sum + (e.value ?? 0), 0)
 
-export const dollars = (n: number) => `$${n.toLocaleString('en-AU')}`
+export const dollars = (n: number) => `$${n.toLocaleString('en-AU', { minimumFractionDigits: n % 1 ? 2 : 0 })}`
 
 export const faqs: { q: string; a: string }[] = [
-  { q: 'How much does it cost in total?', a: '$2,475 for a 10-week term. Term 4 is shorter because of exams, so you only pay for the classes we run. The price covers all three weekly classes at $55 an hour, and the extras are included.' },
+  { q: 'How much does it cost in total?', a: 'The first 10 families pay $2,475 for a 10-week term, at $55 an hour. Once those places are gone, it costs $2,700 for a 10-week term, at $60 an hour. Term 4 is shorter because of exams, so you only pay for the classes we run. Both prices cover all three weekly classes, and the extras are included.' },
+  { q: 'How does the price for the first 10 families work?', a: 'The first 10 families to accept a place pay $55 an hour for all of 2027. Once those places are gone, new families pay $60 an hour. Everyone gets the same classes and extras.' },
   { q: 'When and where are the classes?', a: 'We confirm days, times and location with your offer, before you commit to anything.' },
   { q: 'Why keep the third class once the UCAT is done?', a: "Because the work isn't finished. Applications are due and some medical schools interview, so that class switches to applications and interview practice." },
   { q: 'Can my child take only one or two of the subjects?', a: 'Yes, as regular Titanium group classes at the standard rate. The MedMaxxers price is for all three together.' },
