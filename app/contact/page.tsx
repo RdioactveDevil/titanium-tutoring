@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import SendButton from '../components/SendButton'
 import { sendEnquiry } from '../components/sendEnquiry'
 import { contactTestimonials, catLabel } from '../data/testimonials'
 
@@ -272,7 +273,7 @@ export default function Contact() {
                 Limited slots — we keep groups small
               </p>
             </div>
-            <form className="contact-form" onSubmit={handleSubmit}>
+            <form className="contact-form" method="post" onSubmit={handleSubmit}>
                 <div className="form-row">
                   <div className="form-group">
                     <label>Parent Name</label>
@@ -347,9 +348,7 @@ export default function Contact() {
                     Something went wrong — please try again or email us directly at <a href="mailto:contact@titaniumtutoring.com">contact@titaniumtutoring.com</a>.
                   </p>
                 )}
-                <button type="submit" className="btn-consult-submit" disabled={formStatus === 'submitting'}>
-                  {formStatus === 'submitting' ? 'Sending…' : 'Book Your Call'}
-                </button>
+                <SendButton className="btn-consult-submit" sending={formStatus === 'submitting'}>Book Your Call</SendButton>
               </form>
           </div>
 
