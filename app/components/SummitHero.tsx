@@ -198,7 +198,7 @@ function mountSummit(hero: HTMLElement, canvas: HTMLCanvasElement) {
 }
 
 // Plays through once after load, then rests on the motto.
-const GOALS = ['to the stars.', 'to A+ scores.', 'to a 99 ATAR.', 'to scholarships.', 'to your dream uni.', 'to the stars.']
+const GOALS = ['to the stars.', 'to A+ scores.', 'to a 99 ATAR.', 'to your dream uni.', 'to the stars.']
 const FIRST_HOLD = 2400
 const HOLD = 1900
 
