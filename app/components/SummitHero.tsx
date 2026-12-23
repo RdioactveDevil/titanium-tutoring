@@ -217,12 +217,7 @@ export default function SummitHero() {
           Expert VCE, SACE and NAPLAN tutoring in Adelaide and Melbourne, for students who refuse to settle.
         </p>
         <div className="hero-actions">
-          <Link href="/contact" className="hero-cta">
-            Book a strategy call
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-              <path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" />
-            </svg>
-          </Link>
+          <Link href="/contact" className="hero-cta">Book a strategy call</Link>
           <Link href="/programs" className="hero-cta hero-cta-alt">Find your program</Link>
         </div>
       </div>
