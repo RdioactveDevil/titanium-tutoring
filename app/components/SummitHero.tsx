@@ -209,7 +209,7 @@ export default function SummitHero() {
       <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />
       <div className="hero-inner">
         <h1>
-          Through<br />hardships,<br />
+          Through hardships,{' '}
           <span className="hero-accent">to the stars.</span>
         </h1>
         <p className="hero-attr">Expert VCE, SACE &amp; NAPLAN tutoring in Adelaide and Melbourne.</p>
