@@ -64,7 +64,7 @@ function mountSummit(hero: HTMLElement, canvas: HTMLCanvasElement) {
     })
     if (!p.moved) {
       p.x = p.sx = W * 0.86
-      p.y = p.sy = W < 700 ? 34 : H * 0.3
+      p.y = p.sy = W < 700 ? 104 : H * 0.3
     }
     if (calm || !frame) draw()
   }
@@ -147,7 +147,7 @@ function mountSummit(hero: HTMLElement, canvas: HTMLCanvasElement) {
       // Keep clear of the text: beside it on wide screens, above it on phones.
       const narrow = W < 700
       p.x = W * (narrow ? 0.5 + 0.38 * Math.cos(t * 0.12) : 0.86 + 0.05 * Math.cos(t * 0.12))
-      p.y = narrow ? 34 + 6 * Math.sin(t * 0.2) : H * (0.26 + 0.08 * Math.sin(t * 0.2))
+      p.y = narrow ? 104 + 6 * Math.sin(t * 0.2) : H * (0.26 + 0.08 * Math.sin(t * 0.2))
     }
     const k = 1 - Math.pow(p.active ? 0.955 : 0.98, dt * 60)
     p.sx += (p.x - p.sx) * k
