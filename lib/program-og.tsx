@@ -13,6 +13,7 @@ export const programOgData = {
     title: 'Medical School Admissions',
     subtitle: 'UCAT · MMI · Personal Statement',
   },
+  'medmaxxers': { title: 'MedMaxxers', subtitle: 'Methods · Chemistry · UCAT' },
 } as const
 
 interface ProgramOgProps {

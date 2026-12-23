@@ -9,6 +9,7 @@ const yearLevelPrograms = [
   { label: 'Middle School', href: '/programs/middle-school' },
   { label: 'High School (VCE & SACE)', href: '/programs/high-school' },
   { label: 'Medical School Admissions', href: '/programs/medical-school-admissions' },
+  { label: 'MedMaxxers (Year 12)', href: '/programs/medmaxxers' },
 ]
 
 const specialistPrograms = [
@@ -20,9 +21,13 @@ const specialistPrograms = [
   { label: 'Exam Strategy', href: '/programs/exam-strategy' },
 ]
 
+// Pages whose dark hero runs up behind the nav
+const heroPages = ['/', '/programs/medmaxxers']
+
 export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [progOpen, setProgOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const path = usePathname()
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -38,6 +43,24 @@ export default function Nav() {
     return () => { document.body.style.overflow = prev }
   }, [menuOpen])
 
+  // Solid at the top of the page, frosted once content passes underneath.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    const first = requestAnimationFrame(onScroll) // the page may load already scrolled
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(first)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
+  const navClass = [
+    'site-nav',
+    heroPages.includes(path) && 'site-nav-over',
+    scrolled && 'scrolled',
+    menuOpen && 'menu-open',
+  ].filter(Boolean).join(' ')
+
   const active = (href: string) => path === href ? 'active' : ''
   const activePrograms = path === '/programs' || path.startsWith('/programs/') ? 'active' : ''
 
@@ -51,7 +74,7 @@ export default function Nav() {
 
   return (
     <>
-      <nav>
+      <nav className={navClass}>
         <div className="nav-inner">
           <Link href="/" className="nav-brand" onClick={close}>
             <Image src="/logo-icon.png" alt="Titanium Tutoring" width={40} height={40} style={{ objectFit: 'contain' }} />

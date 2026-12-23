@@ -128,8 +128,26 @@ const jsonLd = {
         '@type': 'Course',
         name: 'UCAT & Medical School Admissions',
         description:
-          'All five UCAT subtests, MMI interview coaching, personal statement guidance, and application strategy for aspiring medical students.',
+          'All four UCAT subtests, MMI interview coaching, personal statement guidance, and application strategy for aspiring medical students.',
         url: 'https://www.titaniumtutoring.com.au/programs/medical-school-admissions',
+        provider: {
+          '@type': 'EducationalOrganization',
+          name: 'Titanium Tutoring',
+          url: 'https://www.titaniumtutoring.com.au',
+        },
+      },
+    },
+    {
+      '@type': 'ListItem',
+      position: 7,
+      name: 'MedMaxxers',
+      url: 'https://www.titaniumtutoring.com.au/programs/medmaxxers',
+      item: {
+        '@type': 'Course',
+        name: 'MedMaxxers',
+        description:
+          'Year 12 group program for South Australian students aiming for medicine. Methods, Chemistry and UCAT.',
+        url: 'https://www.titaniumtutoring.com.au/programs/medmaxxers',
         provider: {
           '@type': 'EducationalOrganization',
           name: 'Titanium Tutoring',
@@ -165,7 +183,8 @@ export default function Programs() {
     { n: '04', title: 'Primary Maths & English', desc: 'Years 1–6. Building confident, curious learners. Strong foundations make every year after easier.', href: '/programs/primary-school', linkHint: 'Explore our primary school tutoring program' },
     { n: '05', title: 'Year 7–10 Acceleration', desc: 'Get ahead before VCE or SACE begins. We identify gaps early and close them before they compound.', href: '/programs/middle-school', linkHint: 'Explore our middle school tutoring program' },
     { n: '06', title: 'Exam Strategy & Mindset', desc: 'Time management, stress resilience, and high-stakes exam technique. The skills no textbook teaches.', href: '/programs/exam-strategy', linkHint: 'Explore our exam strategy coaching' },
-    { n: '07', title: 'UCAT & Medical School Admissions', desc: 'All five UCAT subtests, MMI interview coaching, personal statement guidance, and application strategy for aspiring medical students.', href: '/programs/medical-school-admissions', linkHint: 'Explore UCAT & medical admissions coaching' },
+    { n: '07', title: 'UCAT & Medical School Admissions', desc: 'All four UCAT subtests, MMI interview coaching, personal statement guidance, and application strategy for aspiring medical students.', href: '/programs/medical-school-admissions', linkHint: 'Explore UCAT & medical admissions coaching' },
+    { n: '08', title: 'MedMaxxers', desc: 'The Year 12 medicine pathway for South Australian students. Methods, Chemistry and UCAT in one group program that runs all year.', href: '/programs/medmaxxers', linkHint: 'Explore MedMaxxers' },
   ]
 
   const polyaSteps = [

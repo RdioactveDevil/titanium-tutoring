@@ -14,7 +14,7 @@ const subtests = [
       'Passage comprehension under 2-minute time pressure',
       'Inference vs. stated fact distinction',
       'Keyword scanning and passage mapping technique',
-      'Timed question sets — 44 questions in 21 minutes',
+      'Timed question sets — 44 questions in 22 minutes',
       'Error-pattern analysis after every practice set',
     ],
   },
@@ -28,7 +28,7 @@ const subtests = [
       'Probabilistic and statistical reasoning',
       'Recognising strongest argument types',
       'Yes/No and forced-choice logic drills',
-      '29 questions in 31 minutes — time management strategy',
+      '35 questions in 37 minutes — time management strategy',
     ],
   },
   {
@@ -41,20 +41,7 @@ const subtests = [
       'Data interpretation — tables, graphs and charts',
       'Currency and unit conversion at speed',
       'Multi-step arithmetic under time pressure',
-      '36 questions in 25 minutes — question-triage strategy',
-    ],
-  },
-  {
-    key: 'AR',
-    title: 'Abstract Reasoning',
-    desc: 'Abstract reasoning follows recurring patterns. We teach the six core pattern types — number, position, size, colour, shape, and rotation — until every set is decoded in under 60 seconds.',
-    points: [
-      'Six core pattern-recognition frameworks',
-      'Set A vs Set B classification drills',
-      'Next shape and statement completion practice',
-      'Speed-building: from 90s to under 60s per set',
-      '55 questions in 13 minutes — pacing protocol',
-      'Full timed mock sets with debrief',
+      '36 questions in 26 minutes — question-triage strategy',
     ],
   },
   {
@@ -115,7 +102,7 @@ export default function UcatPreparation() {
     '@context': 'https://schema.org',
     '@type': 'Course',
     name: 'UCAT Preparation',
-    description: 'Expert UCAT coaching for all five subtests. Timed practice, subtest-specific strategy, and full mock UCAT under exam conditions. In-person in Adelaide and Melbourne, or fully online.',
+    description: 'Expert UCAT coaching for all four subtests. Timed practice, subtest-specific strategy, and full mock UCAT under exam conditions. In-person in Adelaide and Melbourne, or fully online.',
     url: 'https://titaniumtutoring.com.au/programs/medical-school-admissions/ucat-preparation',
     provider: {
       '@type': 'Organization',
@@ -123,7 +110,7 @@ export default function UcatPreparation() {
       url: 'https://titaniumtutoring.com.au',
     },
     educationalLevel: 'Tertiary Entrance',
-    teaches: ['Verbal Reasoning', 'Decision Making', 'Quantitative Reasoning', 'Abstract Reasoning', 'Situational Judgement'],
+    teaches: ['Verbal Reasoning', 'Decision Making', 'Quantitative Reasoning', 'Situational Judgement'],
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: '4.9',
@@ -138,11 +125,11 @@ export default function UcatPreparation() {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: [
-      { '@type': 'Question', name: 'How many UCAT coaching sessions do I need?', acceptedAnswer: { '@type': 'Answer', text: 'Most students benefit from 10–20 sessions spread over 3–6 months. We start with a diagnostic across all five subtests and build a schedule based on your weakest areas and exam date.' } },
-      { '@type': 'Question', name: 'What UCAT score do I need for Australian medical schools?', acceptedAnswer: { '@type': 'Answer', text: 'Competitive UCAT scores vary by university and year, but a scaled total above 2800 (out of 3600) is generally competitive. Some schools also weight the SJT band separately.' } },
+      { '@type': 'Question', name: 'How many UCAT coaching sessions do I need?', acceptedAnswer: { '@type': 'Answer', text: 'Most students benefit from 10–20 sessions spread over 3–6 months. We start with a diagnostic across all four subtests and build a schedule based on your weakest areas and exam date.' } },
+      { '@type': 'Question', name: 'What UCAT score do I need for Australian medical schools?', acceptedAnswer: { '@type': 'Answer', text: 'The total is now out of 2700, because Abstract Reasoning was removed from the test. What counts as competitive changes each year and between universities, so we check the latest figures for the ones you are applying to. Some schools also weight the SJT band separately.' } },
       { '@type': 'Question', name: 'Do you offer UCAT coaching in Adelaide and Melbourne?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. We offer in-person UCAT coaching in both Adelaide (South Australia) and Melbourne (Victoria), as well as fully online sessions for students anywhere in Australia.' } },
       { '@type': 'Question', name: 'When should I start UCAT preparation?', acceptedAnswer: { '@type': 'Answer', text: 'We recommend starting 3–6 months before your UCAT test date. UCAT ANZ testing typically runs from July to August, so a March or April start is ideal.' } },
-      { '@type': 'Question', name: 'Which UCAT subtest should I prioritise?', acceptedAnswer: { '@type': 'Answer', text: 'We run a diagnostic test across all five subtests in your first session, then build a subtest-specific plan. Most students underestimate Decision Making and Situational Judgement — these are usually the highest-leverage areas.' } },
+      { '@type': 'Question', name: 'Which UCAT subtest should I prioritise?', acceptedAnswer: { '@type': 'Answer', text: 'We run a diagnostic test across all four subtests in your first session, then build a subtest-specific plan. Most students underestimate Decision Making and Situational Judgement — these are usually the highest-leverage areas.' } },
       { '@type': 'Question', name: 'Do you also help with MMI interviews and personal statements?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. Our Medical School Admissions program covers UCAT preparation, MMI interview coaching, and personal statement guidance — either individually or as a combined package.' } },
     ],
   }
@@ -165,25 +152,24 @@ export default function UcatPreparation() {
           ]} />
           <span className="eyebrow">UCAT ANZ Coaching</span>
           <h1 className="section-title">UCAT Preparation in Adelaide &amp; Melbourne</h1>
-          <p className="lead">All five subtests. Diagnostic-first. Timed from day one. Our UCAT coaching builds genuine speed and accuracy across Verbal Reasoning, Decision Making, Quantitative Reasoning, Abstract Reasoning, and Situational Judgement — so nothing on test day is unfamiliar.</p>
+          <p className="lead">All four subtests. Diagnostic-first. Timed from day one. Our UCAT coaching builds genuine speed and accuracy across Verbal Reasoning, Decision Making, Quantitative Reasoning, and Situational Judgement — so nothing on test day is unfamiliar.</p>
         </div>
       </div>
 
       <section className="curriculum">
         <div className="curriculum-inner">
           <div className="section-header fade-in">
-            <span className="eyebrow">The Five Subtests</span>
+            <span className="eyebrow">The Four Subtests</span>
             <h2 className="section-title">Every Subtest.<br />Coached to the Detail.</h2>
             <p className="lead" style={{ marginTop: 14 }}>UCAT rewards preparation that is specific to each subtest — not generic test-taking advice. We drill the question types, time allocations, and reasoning patterns that actually appear on test day.</p>
             <div className="section-rule" />
           </div>
           <div className="split-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
             {[
-              { label: 'Verbal Reasoning', detail: '44 questions · 21 minutes', variant: 'navy' },
-              { label: 'Decision Making', detail: '29 questions · 31 minutes', variant: 'cream' },
-              { label: 'Quantitative Reasoning', detail: '36 questions · 25 minutes', variant: 'navy' },
-              { label: 'Abstract Reasoning', detail: '55 questions · 13 minutes', variant: 'cream' },
-              { label: 'Situational Judgement', detail: '69 questions · 26 minutes', variant: 'navy' },
+              { label: 'Verbal Reasoning', detail: '44 questions · 22 minutes', variant: 'navy' },
+              { label: 'Decision Making', detail: '35 questions · 37 minutes', variant: 'cream' },
+              { label: 'Quantitative Reasoning', detail: '36 questions · 26 minutes', variant: 'navy' },
+              { label: 'Situational Judgement', detail: '69 questions · 26 minutes', variant: 'cream' },
             ].map((item, i) => (
               <div key={i} className={`split-card ${item.variant} fade-in`} data-delay={`${i * 80}`}>
                 <span className="split-state">{item.label}</span>
@@ -237,10 +223,10 @@ export default function UcatPreparation() {
           <div className="split-grid">
             <div className="split-card navy slide-left">
               <span className="split-state">Step 1</span>
-              <h3>Diagnostic Across All Five Subtests</h3>
+              <h3>Diagnostic Across All Four Subtests</h3>
               <p className="split-desc">Your first session is a full diagnostic. We identify exactly where you are losing marks in each subtest before we touch strategy.</p>
               <ul className="split-list">
-                <li><span className="split-check">✓</span>Baseline score across all five subtests</li>
+                <li><span className="split-check">✓</span>Baseline score across all four subtests</li>
                 <li><span className="split-check">✓</span>Time-per-question analysis by type</li>
                 <li><span className="split-check">✓</span>Priority subtest ranking and action plan</li>
               </ul>
@@ -262,7 +248,7 @@ export default function UcatPreparation() {
               <h3>Full Mock UCAT Under Exam Conditions</h3>
               <p className="split-desc">In the final weeks before your test date, we run full timed mock exams and debrief every response — so exam day feels like another practice session.</p>
               <ul className="split-list">
-                <li><span className="split-check">✓</span>Full 2-hour mock exam — all five subtests</li>
+                <li><span className="split-check">✓</span>Full 2-hour mock exam — all four subtests</li>
                 <li><span className="split-check">✓</span>Score projection and final weak-area targeting</li>
                 <li><span className="split-check">✓</span>Day-before strategy and anxiety management</li>
               </ul>
@@ -321,11 +307,11 @@ export default function UcatPreparation() {
           </div>
           <div className="consult-faq-list">
             {[
-              { q: 'How many UCAT coaching sessions do I need?', a: 'Most students benefit from 10–20 sessions spread over 3–6 months. We start with a diagnostic across all five subtests and build a schedule based on your weakest areas and exam date.' },
-              { q: 'What UCAT score do I need for Australian medical schools?', a: 'Competitive UCAT scores vary by university and year, but a scaled total above 2800 (out of 3600) is generally competitive. Some schools also weight the SJT band separately — we cover both in our coaching.' },
+              { q: 'How many UCAT coaching sessions do I need?', a: 'Most students benefit from 10–20 sessions spread over 3–6 months. We start with a diagnostic across all four subtests and build a schedule based on your weakest areas and exam date.' },
+              { q: 'What UCAT score do I need for Australian medical schools?', a: 'The total is now out of 2700, because Abstract Reasoning was removed from the test. What counts as competitive changes each year and between universities, so we check the latest figures for the ones you are applying to. Some schools also weight the SJT band separately — we cover both in our coaching.' },
               { q: 'Do you offer UCAT coaching in Adelaide and Melbourne?', a: 'Yes. We offer in-person UCAT coaching in both Adelaide (South Australia) and Melbourne (Victoria), as well as fully online sessions for students anywhere in Australia.' },
               { q: 'When should I start UCAT preparation?', a: 'We recommend starting 3–6 months before your UCAT test date. UCAT ANZ testing typically runs from July to August, so a March or April start is ideal.' },
-              { q: 'Which UCAT subtest should I prioritise?', a: 'We run a diagnostic test across all five subtests in your first session, then build a subtest-specific plan. Most students underestimate Decision Making and Situational Judgement — these are usually the highest-leverage areas.' },
+              { q: 'Which UCAT subtest should I prioritise?', a: 'We run a diagnostic test across all four subtests in your first session, then build a subtest-specific plan. Most students underestimate Decision Making and Situational Judgement — these are usually the highest-leverage areas.' },
               { q: 'Do you also help with MMI interviews and personal statements?', a: 'Yes. Our Medical School Admissions program covers UCAT preparation, MMI interview coaching, and personal statement guidance — either individually or as a combined package.' },
             ].map((f, i) => (
               <div className="consult-faq-item" key={i}>
