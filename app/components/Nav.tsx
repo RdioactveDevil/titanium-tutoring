@@ -9,6 +9,7 @@ const yearLevelPrograms = [
   { label: 'Middle School', href: '/programs/middle-school' },
   { label: 'High School (VCE & SACE)', href: '/programs/high-school' },
   { label: 'Medical School Admissions', href: '/programs/medical-school-admissions' },
+  { label: 'MedMaxxers (Year 12)', href: '/programs/medmaxxers' },
 ]
 
 const specialistPrograms = [
@@ -19,6 +20,9 @@ const specialistPrograms = [
   { label: 'NAPLAN', href: '/programs/naplan' },
   { label: 'Exam Strategy', href: '/programs/exam-strategy' },
 ]
+
+// Pages whose dark hero runs up behind the nav
+const heroPages = ['/', '/programs/medmaxxers']
 
 export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -52,7 +56,7 @@ export default function Nav() {
 
   const navClass = [
     'site-nav',
-    path === '/' && 'site-nav-over', // the landing hero runs up behind the nav
+    heroPages.includes(path) && 'site-nav-over',
     scrolled && 'scrolled',
     menuOpen && 'menu-open',
   ].filter(Boolean).join(' ')

@@ -24,7 +24,7 @@ export default function MedicalSchoolAdmissions() {
   }, [])
 
   const services = [
-    { n: '01', title: 'UCAT Coaching', desc: 'All five subtests: Verbal Reasoning, Decision Making, Quantitative Reasoning, Abstract Reasoning, and Situational Judgement. We drill each subtest with timed practice and targeted strategy.', href: '/programs/medical-school-admissions/ucat-preparation' },
+    { n: '01', title: 'UCAT Coaching', desc: 'All four subtests: Verbal Reasoning, Decision Making, Quantitative Reasoning, and Situational Judgement. We drill each subtest with timed practice and targeted strategy.', href: '/programs/medical-school-admissions/ucat-preparation' },
     { n: '02', title: 'Decision Making Mastery', desc: 'The subtest most candidates underestimate. We teach the logical frameworks — syllogisms, Venn diagrams, statistical inference — that turn a 600 into a 900.' },
     { n: '03', title: 'Situational Judgement Training', desc: 'Medical ethics, professionalism, and the GMC-aligned principles that underpin every SJT scenario. We decode the marking logic so you stop guessing and start scoring.' },
     { n: '04', title: 'Interview Preparation', desc: 'MMI circuit coaching, panel interview technique, and structured scenario practice. We run full mock MMI stations and debrief every response for tone, content, and self-awareness.' },
@@ -37,7 +37,7 @@ export default function MedicalSchoolAdmissions() {
       phase: 'UCAT Preparation',
       timeline: '3–6 months before test',
       title: 'Build Your UCAT Score Systematically',
-      points: ['Diagnostic test across all five subtests', 'Subtest-specific strategy and timed drilling', 'Full mock UCAT under exam conditions', 'Weak-subtest targeting in final weeks'],
+      points: ['Diagnostic test across all four subtests', 'Subtest-specific strategy and timed drilling', 'Full mock UCAT under exam conditions', 'Weak-subtest targeting in final weeks'],
       variant: 'navy',
     },
     {
@@ -81,7 +81,7 @@ export default function MedicalSchoolAdmissions() {
       { '@type': 'Question', name: 'How much does UCAT coaching in Adelaide or Melbourne cost?', acceptedAnswer: { '@type': 'Answer', text: 'Pricing depends on the number of sessions and whether you are combining UCAT coaching with interview preparation and personal statement guidance. Book a free consultation for a tailored quote.' } },
       { '@type': 'Question', name: 'Do you offer UCAT tutoring in person in Adelaide and Melbourne?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. We offer in-person UCAT and medical admissions coaching in Adelaide (South Australia) and Melbourne (Victoria), as well as fully online sessions.' } },
       { '@type': 'Question', name: 'What medical schools does your admissions coaching cover?', acceptedAnswer: { '@type': 'Answer', text: 'We coach students applying to Bond University, Monash, UNSW, Flinders, University of Adelaide, and all other Australian medical programs that use the UCAT and MMI interview.' } },
-      { '@type': 'Question', name: 'How early should I start UCAT preparation?', acceptedAnswer: { '@type': 'Answer', text: 'We recommend starting 3–6 months before your UCAT test date. This gives sufficient time to work through all five subtests systematically and run full mock exams in the final weeks.' } },
+      { '@type': 'Question', name: 'How early should I start UCAT preparation?', acceptedAnswer: { '@type': 'Answer', text: 'We recommend starting 3–6 months before your UCAT test date. This gives sufficient time to work through all four subtests systematically and run full mock exams in the final weeks.' } },
       { '@type': 'Question', name: 'Do you offer MMI interview coaching for medical school?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. We run full mock MMI circuits covering ethical scenarios, communication tasks, and role plays. Each session is debriefed in detail so you can improve before your real interview.' } },
     ],
   }
@@ -214,7 +214,7 @@ export default function MedicalSchoolAdmissions() {
           <div className="section-header fade-in">
             <span className="eyebrow">What We Offer</span>
             <h2 className="section-title">Services & Focus Areas</h2>
-            <p className="lead" style={{ marginTop: 14 }}>Every service is delivered one-on-one. No group courses, no pre-recorded content — just targeted coaching built around your application.</p>
+            <p className="lead" style={{ marginTop: 14 }}>These services are delivered one-on-one, with coaching built around your application. Prefer a group? MedMaxxers is our Year 12 group program.</p>
             <div className="section-rule" />
           </div>
           <div className="services-grid">
@@ -238,10 +238,16 @@ export default function MedicalSchoolAdmissions() {
           </div>
           <div className="related-grid" style={{ marginBottom: 48 }}>
             <Link href="/programs/medical-school-admissions/ucat-preparation" className="related-card">
-              <span className="related-card-eyebrow">All Five Subtests</span>
+              <span className="related-card-eyebrow">All Four Subtests</span>
               <div className="related-card-title">UCAT Preparation</div>
-              <p className="related-card-desc">Verbal Reasoning, Decision Making, Quantitative Reasoning, Abstract Reasoning, and Situational Judgement — coached subtest by subtest.</p>
+              <p className="related-card-desc">Verbal Reasoning, Decision Making, Quantitative Reasoning, and Situational Judgement — coached subtest by subtest.</p>
               <span className="related-card-link">Explore UCAT Coaching →</span>
+            </Link>
+            <Link href="/programs/medmaxxers" className="related-card">
+              <span className="related-card-eyebrow">Year 12 in SA</span>
+              <div className="related-card-title">MedMaxxers</div>
+              <p className="related-card-desc">Methods, Chemistry and UCAT in one group program that runs all year, then applications and interviews after the test.</p>
+              <span className="related-card-link">Explore MedMaxxers →</span>
             </Link>
           </div>
           <div className="section-header" style={{ marginTop: 0 }}>
@@ -284,7 +290,7 @@ export default function MedicalSchoolAdmissions() {
               { q: 'How much does UCAT coaching in Adelaide or Melbourne cost?', a: 'Pricing depends on the number of sessions and whether you are combining UCAT coaching with interview preparation and personal statement guidance. Book a free consultation for a tailored quote.' },
               { q: 'Do you offer UCAT tutoring in person in Adelaide and Melbourne?', a: 'Yes. We offer in-person UCAT and medical admissions coaching in Adelaide (South Australia) and Melbourne (Victoria), as well as fully online sessions.' },
               { q: 'What medical schools does your admissions coaching cover?', a: 'We coach students applying to Bond University, Monash, UNSW, Flinders, University of Adelaide, and all other Australian medical programs that use the UCAT and MMI interview.' },
-              { q: 'How early should I start UCAT preparation?', a: 'We recommend starting 3–6 months before your UCAT test date. This gives sufficient time to work through all five subtests systematically and run full mock exams in the final weeks.' },
+              { q: 'How early should I start UCAT preparation?', a: 'We recommend starting 3–6 months before your UCAT test date. This gives sufficient time to work through all four subtests systematically and run full mock exams in the final weeks.' },
               { q: 'Do you offer MMI interview coaching for medical school?', a: 'Yes. We run full mock MMI circuits covering ethical scenarios, communication tasks, and role plays. Each session is debriefed in detail so you can improve before your real interview.' },
             ].map((f, i) => (
               <div className="consult-faq-item" key={i}>

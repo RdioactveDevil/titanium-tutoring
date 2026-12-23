@@ -106,19 +106,19 @@ export const posts: Post[] = [
   },
   {
     slug: 'ucat-subtest-guide',
-    title: 'UCAT Preparation: A Practical Guide to All Five Subtests',
+    title: 'UCAT Preparation: A Practical Guide to All Four Subtests',
     date: '2026-05-03',
     excerpt: 'Each UCAT subtest requires a completely different preparation strategy. Here is what you need to know about each one — what it tests, the time pressure, and the techniques that actually work.',
     cat: 'Medical',
     readMins: 8,
     sections: [
       {
-        heading: 'Verbal Reasoning — 44 Questions, 21 Minutes',
-        body: "Verbal Reasoning gives you approximately 28 seconds per question. The questions test your ability to assess whether a statement is true, false, or cannot be determined based solely on a given passage. The critical word is 'solely' — you must answer only from the passage, not from your own knowledge. The most common mistake is answering based on real-world knowledge rather than what the text actually says. Develop a scanning technique rather than reading every passage in full: read the question first, locate the relevant section of the passage, then evaluate the statement.",
+        heading: 'Verbal Reasoning — 44 Questions, 22 Minutes',
+        body: "Verbal Reasoning gives you approximately 30 seconds per question. The questions test your ability to assess whether a statement is true, false, or cannot be determined based solely on a given passage. The critical word is 'solely' — you must answer only from the passage, not from your own knowledge. The most common mistake is answering based on real-world knowledge rather than what the text actually says. Develop a scanning technique rather than reading every passage in full: read the question first, locate the relevant section of the passage, then evaluate the statement.",
       },
       {
-        heading: 'Decision Making — 29 Questions, 31 Minutes',
-        body: 'Decision Making is the most diverse subtest — it covers logical syllogisms, Venn diagrams, probabilistic reasoning, interpreting statistical information, and selecting the strongest argument. The extended time per question (about 64 seconds) tempts students to over-think. The key is recognising which question type you are facing in the first 5 seconds, then applying the appropriate framework.',
+        heading: 'Decision Making — 35 Questions, 37 Minutes',
+        body: 'Decision Making is the most diverse subtest — it covers logical syllogisms, Venn diagrams, probabilistic reasoning, interpreting statistical information, and selecting the strongest argument. The extended time per question (about 63 seconds) tempts students to over-think. The key is recognising which question type you are facing in the first 5 seconds, then applying the appropriate framework.',
         list: [
           'Syllogisms: draw a Venn diagram, never rely on intuition',
           'Statistical reasoning: look for sample size, confounding variables, and causal language',
@@ -127,20 +127,8 @@ export const posts: Post[] = [
         ],
       },
       {
-        heading: 'Quantitative Reasoning — 36 Questions, 25 Minutes',
-        body: "QR gives you about 40 seconds per question. The maths is not advanced — it is Year 10 standard at most. The challenge is speed and accuracy under time pressure with a basic on-screen calculator. Most marks are lost to slow arithmetic, not conceptual confusion. Train yourself to estimate before calculating: if the answer needs to be 'roughly 400', you can eliminate three wrong answers immediately without completing the full calculation.",
-      },
-      {
-        heading: 'Abstract Reasoning — 55 Questions, 13 Minutes',
-        body: 'Abstract Reasoning is the most time-constrained subtest at roughly 14 seconds per question. The good news: it is also the most trainable. Abstract reasoning sets follow predictable patterns. Once you have drilled the six core pattern families — number, position, size, colour, shape, and rotation — you will recognise most sets within the first 10 seconds. Students who try to identify patterns by general inspection without a systematic framework consistently underperform students who have drilled specific pattern types.',
-        list: [
-          'Number: count elements, sides, intersections',
-          'Position: track movement across frames',
-          'Size: large to small, or a fixed sequence',
-          'Colour: fill patterns, alternating shading',
-          'Shape: specific shape types being added or removed',
-          'Rotation: clockwise or anticlockwise movement per frame',
-        ],
+        heading: 'Quantitative Reasoning — 36 Questions, 26 Minutes',
+        body: "QR gives you about 43 seconds per question. The maths is not advanced — it is Year 10 standard at most. The challenge is speed and accuracy under time pressure with a basic on-screen calculator. Most marks are lost to slow arithmetic, not conceptual confusion. Train yourself to estimate before calculating: if the answer needs to be 'roughly 400', you can eliminate three wrong answers immediately without completing the full calculation.",
       },
       {
         heading: 'Situational Judgement — 69 Questions, 26 Minutes',
@@ -148,11 +136,11 @@ export const posts: Post[] = [
       },
       {
         heading: 'When to Start and How Long to Prepare',
-        body: 'UCAT ANZ testing runs from July to August. We recommend starting preparation in March or April — giving you 4 to 6 months. In that time, a structured approach covers: diagnostic testing in all five subtests, subtest-specific strategy sessions, timed practice sets, and at least two full mock exams in the final three weeks. Students who start in June typically have time to address one or two weak subtests but not all five.',
+        body: 'UCAT ANZ testing runs from July to August. We recommend starting preparation in March or April — giving you 4 to 6 months. In that time, a structured approach covers: diagnostic testing in all four subtests, subtest-specific strategy sessions, timed practice sets, and at least two full mock exams in the final three weeks. Students who start in June typically have time to address one or two weak subtests but not all four.',
       },
     ],
     relatedPrograms: [
-      { eyebrow: 'All Five Subtests', label: 'UCAT Preparation', href: '/programs/medical-school-admissions/ucat-preparation', desc: 'One-on-one UCAT coaching in Adelaide and Melbourne — diagnostic-first, timed from day one.' },
+      { eyebrow: 'All Four Subtests', label: 'UCAT Preparation', href: '/programs/medical-school-admissions/ucat-preparation', desc: 'One-on-one UCAT coaching in Adelaide and Melbourne — diagnostic-first, timed from day one.' },
       { eyebrow: 'UCAT · Interviews · Personal Statements', label: 'Medical School Admissions', href: '/programs/medical-school-admissions', desc: 'The full medical school admissions program: UCAT, MMI interview prep, and personal statement guidance.' },
     ],
   },
@@ -862,7 +850,7 @@ export const posts: Post[] = [
       },
       {
         heading: 'UCAT ANZ: The Component That Differentiates Applicants',
-        body: "For students whose ATAR is competitive, UCAT ANZ score is the factor that most commonly determines whether they receive an interview offer. UCAT ANZ is a five-subtest reasoning exam (Verbal Reasoning, Decision Making, Quantitative Reasoning, Abstract Reasoning, and Situational Judgement) taken in July or August of Year 12. It is scored on a scale of approximately 1200 to 3600 (the sum of four cognitive subtest scores), with a separate band score for Situational Judgement. Strong UCAT scores for SA medicine typically mean a combined cognitive score above 2800 and a Situational Judgement score in Band 1 or 2. Preparation for UCAT should begin no later than March of Year 12 — the test cannot be retaken in the same year if results are disappointing.",
+        body: "For students whose ATAR is competitive, UCAT ANZ score is the factor that most commonly determines whether they receive an interview offer. UCAT ANZ is a four-subtest reasoning exam (Verbal Reasoning, Decision Making, Quantitative Reasoning, and Situational Judgement) taken in July or August of Year 12. It is scored on a scale of 900 to 2700 (the sum of three cognitive subtest scores), with a separate score for Situational Judgement. What counts as a strong score changes each year, so check the latest figures each university publishes. Preparation for UCAT should begin no later than March of Year 12 — the test cannot be retaken in the same year if results are disappointing.",
       },
       {
         heading: 'Prerequisites: What Chemistry and Biology Actually Require',
@@ -896,7 +884,7 @@ export const posts: Post[] = [
       },
     ],
     relatedPrograms: [
-      { eyebrow: 'All Five Subtests', label: 'UCAT Preparation', href: '/programs/medical-school-admissions/ucat-preparation', desc: 'One-on-one UCAT coaching in Adelaide and online — diagnostic-first, timed from day one.' },
+      { eyebrow: 'All Four Subtests', label: 'UCAT Preparation', href: '/programs/medical-school-admissions/ucat-preparation', desc: 'One-on-one UCAT coaching in Adelaide and online — diagnostic-first, timed from day one.' },
       { eyebrow: 'UCAT · Interviews · Personal Statements', label: 'Medical School Admissions', href: '/programs/medical-school-admissions', desc: 'The full SA medical school admissions program: UCAT, MMI interview prep, and prerequisite subject coaching.' },
     ],
   },

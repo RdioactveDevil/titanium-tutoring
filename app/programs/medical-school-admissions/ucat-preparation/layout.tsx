@@ -2,11 +2,11 @@ import { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: { absolute: 'UCAT Preparation Adelaide & Melbourne | Titanium Tutoring' },
-  description: 'Expert UCAT coaching in Adelaide & Melbourne. All five subtests: Verbal Reasoning, Decision Making, Quantitative Reasoning, Abstract Reasoning & SJT. Book a free consultation.',
+  description: 'Expert UCAT coaching in Adelaide & Melbourne. All four subtests: Verbal Reasoning, Decision Making, Quantitative Reasoning & SJT. Book a free consultation.',
   alternates: { canonical: '/programs/medical-school-admissions/ucat-preparation' },
   openGraph: {
     title: 'UCAT Preparation Adelaide & Melbourne | Titanium Tutoring',
-    description: 'Expert UCAT coaching in Adelaide & Melbourne. All five subtests: Verbal Reasoning, Decision Making, Quantitative Reasoning, Abstract Reasoning & SJT. Book a free consultation.',
+    description: 'Expert UCAT coaching in Adelaide & Melbourne. All four subtests: Verbal Reasoning, Decision Making, Quantitative Reasoning & SJT. Book a free consultation.',
   },
 }
 
@@ -14,7 +14,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Course',
   name: 'UCAT Preparation',
-  description: 'Expert UCAT coaching covering all five subtests: Verbal Reasoning, Decision Making, Quantitative Reasoning, Abstract Reasoning, and Situational Judgement. In-person in Adelaide and Melbourne, or fully online.',
+  description: 'Expert UCAT coaching covering all four subtests: Verbal Reasoning, Decision Making, Quantitative Reasoning, and Situational Judgement. In-person in Adelaide and Melbourne, or fully online.',
   url: 'https://www.titaniumtutoring.com.au/programs/medical-school-admissions/ucat-preparation',
   inLanguage: 'en-AU',
   provider: {

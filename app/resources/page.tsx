@@ -24,7 +24,7 @@ const guides = [
     badge: 'guide',
     label: 'Medical Pathway',
     title: 'UCAT Subtest Breakdown',
-    desc: 'All five UCAT subtests explained — what each one tests, how to approach it strategically, and the common errors that cost students percentile points.',
+    desc: 'All four UCAT subtests explained — what each one tests, how to approach it strategically, and the common errors that cost students percentile points.',
     href: '/programs/medical-school-admissions/ucat-preparation',
     cta: 'Read the Guide →',
   },
