@@ -214,7 +214,7 @@ export default function SummitHero() {
           <span className="hero-accent">to the stars.</span>
         </h1>
         <p className="hero-lead">
-          Expert VCE, SACE and NAPLAN tutoring in Adelaide and Melbourne, for students who refuse to settle.
+          Premium and strategic tutoring for ambitious Australian students.
         </p>
         <div className="hero-actions">
           <Link href="/contact" className="hero-cta">Book a strategy call</Link>
