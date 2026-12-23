@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 
 type RGB = readonly [number, number, number]
@@ -197,6 +197,29 @@ function mountSummit(hero: HTMLElement, canvas: HTMLCanvasElement) {
   }
 }
 
+// Plays through once after load, then rests on the motto.
+const GOALS = ['to the stars.', 'to A+ scores.', 'to a 99 ATAR.', 'to scholarships.', 'to your dream uni.', 'to the stars.']
+const FIRST_HOLD = 2400
+const HOLD = 1900
+
+function GoalLine() {
+  const [step, setStep] = useState(0)
+
+  useEffect(() => {
+    if (step === GOALS.length - 1) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setTimeout(() => setStep(step + 1), step === 0 ? FIRST_HOLD : HOLD)
+    return () => clearTimeout(timer)
+  }, [step])
+
+  return (
+    <span className="hero-accent" aria-hidden="true">
+      {step > 0 && <span key={step - 1} className="hero-goal-out">{GOALS[step - 1]}</span>}
+      <span key={step} className={step > 0 ? 'hero-goal-in' : undefined}>{GOALS[step]}</span>
+    </span>
+  )
+}
+
 export default function SummitHero() {
   const heroRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -209,9 +232,9 @@ export default function SummitHero() {
     <section className="hero" id="home" ref={heroRef}>
       <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />
       <div className="hero-inner">
-        <h1>
+        <h1 aria-label="Through hardships, to the stars.">
           Through hardships,{' '}
-          <span className="hero-accent">to the stars.</span>
+          <GoalLine />
         </h1>
         <p className="hero-lead">
           Premium and strategic tutoring for ambitious Australian students.
