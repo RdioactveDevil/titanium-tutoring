@@ -72,7 +72,7 @@ export const extras: { name: string; text: string; value?: number }[] = [
   { name: 'Medical admissions strategy sessions', text: 'Plan where to apply, and what each university looks for.', value: 150 },
   { name: 'Complete resource library', text: 'Notes, worksheets and worked solutions for all three subjects.', value: 150 },
   { name: 'Mock UCAT examinations', text: 'Full tests under real conditions, then reviewed.', value: 150 },
-  { name: 'Monthly doctor mentoring', text: 'Advice from someone who has been through it.', value: 120 },
+  { name: 'Monthly doctor mentoring', text: 'With our founder, Dr Adhyayan Verma, who has been through it.', value: 120 },
   { name: 'Academic support between classes', text: 'Stuck on homework? Ask us before the next class.', value: 200 },
   { name: 'School assessment preparation', text: 'Get ready for each test and assignment.', value: 100 },
   { name: 'MedMaxxers private community', text: 'Students who all want what you want.' },

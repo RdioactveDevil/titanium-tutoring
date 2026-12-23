@@ -60,6 +60,7 @@ export default function Hero() {
           <a className="mm-btn mm-gold" href="#apply">Apply for 2027</a>
           <a className="mm-btn mm-ghost" href="#classes">See what you get</a>
         </div>
+        <p className="mm-by">Founded by <a href="#founder">Dr Adhyayan Verma, MD</a></p>
       </div>
       <p className="mm-note">Move the light around the desk.</p>
     </header>
