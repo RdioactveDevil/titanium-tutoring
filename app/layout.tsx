@@ -1,11 +1,15 @@
 import type { Metadata } from 'next'
 import Script from 'next/script'
+import { Instrument_Sans } from 'next/font/google'
 import './globals.css'
+import './site.css'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import CookieBanner from './components/CookieBanner'
 import SiteChrome from './components/SiteChrome'
 import { testimonials } from './data/testimonials'
+
+const instrumentSans = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' })
 
 const GA_ID = 'G-LTS5FP27Y3'
 
@@ -184,7 +188,7 @@ const tutoringServiceJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={instrumentSans.variable}>
       <head>
         {/* GA4 Consent Mode v2 — defaults to denied until user accepts */}
         <Script id="gtag-consent-defaults" strategy="beforeInteractive">{`

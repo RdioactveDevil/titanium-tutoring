@@ -173,7 +173,7 @@ export default function NaplanPage() {
             <p className="lead" style={{ marginTop: 14 }}>The content and benchmarks shift at each year level. Our coaching adjusts accordingly — not a one-size-fits-all program.</p>
             <div className="section-rule" />
           </div>
-          <div className="split-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+          <div className="split-grid">
             {yearGroups.map((g, i) => (
               <div key={i} className={`split-card ${i % 2 === 0 ? 'navy slide-left' : 'cream slide-right'}`}>
                 <span className="split-state">{g.years}</span>

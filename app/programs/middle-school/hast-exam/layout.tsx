@@ -14,7 +14,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Course',
   name: 'HAST Exam Coaching',
-  description: 'Selective entry exam coaching for the HAST (Humanities and Social Sciences, Aptitude, Science and Technology Test) used for Year 10 selective school entry in South Australia and Victoria.',
+  description: 'Selective entry exam coaching for the HAST (Higher Ability Selection Test) used for Year 10 selective school entry in South Australia and Victoria.',
   url: 'https://www.titaniumtutoring.com.au/programs/middle-school/hast-exam',
   inLanguage: 'en-AU',
   provider: {

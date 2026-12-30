@@ -1,294 +1,141 @@
-'use client'
-import { useEffect, useRef } from 'react'
-import Link from 'next/link'
 import Image from 'next/image'
-import SummitHero from './components/SummitHero'
-import { homeTestimonials, catLabel } from './data/testimonials'
+import Link from 'next/link'
+import Icon, { type IconName } from './components/site/Icon'
+import { classPhoto } from './data/photos'
+import { ClosingCall, ResultsBand, Reviews } from './components/site/Sections'
+
+const results = [
+  { result: '99.10', name: 'Priya S.' },
+  { result: '98.55', name: 'Alex F.' },
+  { result: '98.00', name: 'Grace L.' },
+  { result: '97.85', name: 'Isabella S.' },
+  { result: '97.20', name: 'Elise M.' },
+  { result: '96.85', name: 'Jordan K.' },
+  { result: '95.60', name: 'Daniel O.' },
+  { result: '95.00', name: 'Rohan P.' },
+  { result: 'Bond Medicine', name: 'Tanelle G.' },
+  { result: 'Monash Medicine', name: 'Callum D.' },
+  { result: 'Melbourne High', name: 'Ethan Z.' },
+  { result: 'Suzanne Cory', name: 'William H.' },
+]
+
+const doors: { icon: IconName; tone: string; title: string; body: string; cta: string; href: string }[] = [
+  { icon: 'methods', tone: 'gold', title: 'School tutoring', body: 'Weekly classes from primary school to Year 12, across VCE and SACE. We find the gaps, then close them.', cta: 'See school classes', href: '/programs' },
+  { icon: 'english', tone: 'sky', title: 'Selective entry and scholarships', body: 'HAST, Suzanne Cory, Melbourne High and private school scholarships. We know what the markers want.', cta: 'See selective entry', href: '/programs/middle-school/hast-exam' },
+  { icon: 'stethoscope', tone: 'navy', title: 'Medical admissions', body: 'UCAT, interviews and applications, guided by a doctor who has been through the process.', cta: 'See medical admissions', href: '/programs/medical-school-admissions' },
+]
+
+const steps = [
+  ['Understand', 'We diagnose exactly where the student is losing marks.'],
+  ['Plan', 'We choose which topics to drill, and in what order.'],
+  ['Execute', 'Weekly sessions, worksheets and topic tests.'],
+  ['Reflect', 'We review every result and adjust the plan.'],
+]
+
+const reviews = [
+  { quote: 'My daughter had serious test anxiety. Her tutor built her confidence session by session, normalising mistakes as part of the learning process.', name: 'Parent of Amara K.', result: 'ATAR 90.65' },
+  { quote: 'Before joining Titanium I was struggling with essays and tricky maths problems. My tutor broke things down step by step.', name: 'Jasmine M., student', result: 'Scholarship winner' },
+  { quote: 'Within six weeks of joining Titanium my exam scores jumped two grades.', name: 'Jordan K., student', result: 'ATAR 96.85' },
+  { quote: 'She was offered a place at her first-choice school and we honestly did not expect it to happen so quickly.', name: 'Parent of Lily D.', result: 'HAST, selective entry' },
+  { quote: 'That first-hand experience of the process was absolutely invaluable.', name: 'Callum D., student', result: 'Monash Medicine' },
+]
+
+const subjects: { icon: IconName; title: string; body: string; courses: string[] }[] = [
+  { icon: 'methods', title: 'Maths Methods', body: 'Functions, calculus, probability and statistics, with SAC and folio strategy.', courses: ['VCE', 'SACE'] },
+  { icon: 'specialist', title: 'Specialist Maths', body: 'Proof, vectors and complex numbers, taught from first principles.', courses: ['VCE', 'SACE'] },
+  { icon: 'chemistry', title: 'Chemistry', body: 'Atomic structure to organic chemistry, plus calculation technique.', courses: ['VCE', 'SACE'] },
+  { icon: 'physics', title: 'Physics', body: 'Motion, electricity, waves and modern physics, solved step by step.', courses: ['VCE', 'SACE'] },
+  { icon: 'biology', title: 'Biology', body: 'Cells, genetics and evolution, with investigation design built in.', courses: ['SACE'] },
+  { icon: 'english', title: 'English', body: 'Essays and text analysis, in the structures markers reward.', courses: ['VCE', 'SACE'] },
+]
+
+const rolling = ['high achievers', '99+ ATARs', 'duxes']
 
 export default function Home() {
-  const didCount = useRef(false)
-
-  useEffect(() => {
-    const revealObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const el = entry.target as HTMLElement
-            setTimeout(() => el.classList.add('visible'), parseInt(el.dataset.delay || '0'))
-            revealObs.unobserve(entry.target)
-          }
-        })
-      },
-      { threshold: 0.1 }
-    )
-    document.querySelectorAll('.fade-in,.slide-left,.slide-right').forEach(el => revealObs.observe(el))
-
-    const statsTrigger = document.querySelector('.stats-trigger')
-    if (statsTrigger) {
-      const cObs = new IntersectionObserver(entries => {
-        if (entries[0].isIntersecting && !didCount.current) {
-          didCount.current = true
-          document.querySelectorAll<HTMLElement>('[data-count]').forEach(el => {
-            const target = parseFloat(el.dataset.count!)
-            const suffix = el.dataset.suffix || ''
-            const dec = parseInt(el.dataset.dec || '0')
-            const t0 = performance.now()
-            const tick = (now: number) => {
-              const p = Math.min((now - t0) / 1600, 1)
-              const ease = 1 - Math.pow(1 - p, 3)
-              el.textContent = (target * ease).toFixed(dec) + suffix
-              if (p < 1) requestAnimationFrame(tick)
-            }
-            requestAnimationFrame(tick)
-          })
-        }
-      }, { threshold: 0.5 })
-      cObs.observe(statsTrigger)
-    }
-
-    return () => revealObs.disconnect()
-  }, [])
-
   return (
-    <div className="home">
-      <SummitHero />
-
-      {/* ACHIEVEMENT TICKER */}
-      {(() => {
-        const items = [
-          { label: 'ATAR 99.10', name: 'Parent of Priya S.' },
-          { label: 'John Monash Science School', name: 'Selective Entry' },
-          { label: 'Scholarship — Top Award', name: 'Mei Lin' },
-          { label: 'Bond University Medicine', name: 'Tanelle Galea' },
-          { label: 'NAPLAN Band 10', name: 'Multiple Students' },
-          { label: 'AMC Distinction', name: 'Kevin Zhao' },
-          { label: 'ATAR 98.55', name: 'Alex Fazzioni' },
-          { label: 'Melbourne High School', name: 'Ethan Zhou' },
-          { label: 'Scholarship Winner', name: 'Jasmine Manning' },
-          { label: 'UCAT — 90th Percentile', name: 'Medical Admissions' },
-          { label: 'ATAR 97.85', name: 'Isabella Santos' },
-          { label: 'Suzanne Cory High School', name: 'William H.' },
-          { label: 'Two Scholarship Offers', name: 'James R.' },
-          { label: 'State Mathematics Olympiad', name: "Sean O'Brien" },
-          { label: 'NAPLAN Band 9', name: 'Thomas G.' },
-          { label: 'ATAR 96.85', name: 'Jordan Kaur' },
-          { label: "MacRobertson Girls' High", name: 'Anika Patel' },
-          { label: 'AMC Top 10%', name: 'Celine W.' },
-          { label: 'UNSW Medicine', name: 'Arjun M.' },
-          { label: 'ATAR 95.00', name: 'Rohan Pillai' },
-          { label: '120+ Students', name: 'Supported & Counting' },
-          { label: 'Private School Scholarship', name: 'Sam W.' },
-          { label: 'AMOC Training Squad', name: 'Lucas P.' },
-          { label: 'ATAR 94.30', name: 'Sophie Andreou' },
-        ]
-        const all = [...items, ...items]
-        return (
-          <div className="ticker-wrap">
-            <div className="ticker-track">
-              {all.map((item, i) => (
-                <span key={i} className="ticker-item">
-                  <span className="ticker-label">{item.label}</span>
-                  <span className="ticker-name">{item.name}</span>
-                  <span className="ticker-dot">✦</span>
-                </span>
-              ))}
-            </div>
-          </div>
-        )
-      })()}
-
-      {/* AS FEATURED */}
-      <div className="as-featured">
-        <div className="as-featured-inner">
-          <span className="as-featured-label">As featured on</span>
-          <div className="as-featured-pubs">
-            {['The Advertiser', 'Herald Sun', 'The Daily Telegraph', 'The Courier-Mail'].map(n => (
-              <span key={n} className="pub-name">{n}</span>
-            ))}
+    <main className="tt">
+      <section className="tt-wrap tt-home-hero">
+        <div>
+          <h1>
+            <span className="tt-sr">Tomorrow’s high achievers, 99+ ATARs and duxes are in tonight’s class.</span>
+            <span aria-hidden="true" className="tt-roll-lines">
+              <span>Tomorrow’s</span>
+              <span className="tt-roll-box">
+                {rolling.map((text, i) => <span key={text} className="tt-roll" style={{ animationDelay: `${i * 3 - 0.5}s` }}>{text}</span>)}
+              </span>
+              <span>are in tonight’s class.</span>
+            </span>
+          </h1>
+          <p className="tt-lead">Strategy-driven and premium tutoring for Australian students who won’t settle for less.</p>
+          <div className="tt-actions">
+            <Link href="/contact" className="tt-btn">Book a free call</Link>
+            <a href="#programs" className="tt-btn tt-btn-line">Find a program</a>
           </div>
         </div>
-      </div>
-
-      {/* SERVICES */}
-      <section className="services">
-        <div className="services-inner">
-          <div className="section-header fade-in">
-            <h2 className="section-title">Programs We Run</h2>
-            <p className="lead" style={{ marginTop: 14 }}>From Year 3 to Year 12 — plus specialist entry and medical admissions. Every program is built around George Pólya&apos;s problem-solving method.</p>
-            <div className="section-rule" />
-          </div>
-          <div className="services-grid">
-            {[
-              { n: '01', title: 'Year 3 to Year 12 Weekly Classes', desc: 'Structured weekly sessions across all year levels and subjects. Diagnose gaps, drill fundamentals, and build the consistency that compounds into results.' },
-              { n: '02', title: 'Year 6–Year 8 Writing Mastery Program', desc: 'Essay structure, analytical writing, and persuasive technique for the critical middle-school years. The skills that make every English assessment easier from here.' },
-              { n: '03', title: 'Australian Mathematics Competition and Olympiads Preparation', desc: 'Targeted preparation for the AMC and Mathematics Olympiad series. Problem-solving at the level that separates good from exceptional.' },
-              { n: '04', title: 'Selective Entry and Scholarship Exams Weekly Classes', desc: 'Weekly coaching for HAST, Suzanne Cory, Melbourne High, and private-school scholarships. We know what the markers want.' },
-              { n: '05', title: 'Medical School Admissions', desc: 'UCAT, interview technique, and portfolio preparation for Bond, Monash, UNSW and beyond. Guided by a qualified doctor who has been through the process.' },
-            ].map(s => (
-              <div className="service-card card-lift" key={s.n}>
-                <span className="service-num">{s.n}</span>
-                <h3>{s.title}</h3>
-                <p>{s.desc}</p>
-              </div>
-            ))}
-          </div>
+        <div className="tt-home-art">
+          <Image src={classPhoto.src} alt={classPhoto.alt} width={1320} height={990} sizes="(max-width: 960px) 100vw, 580px" style={{ objectPosition: classPhoto.position }} priority />
+          <div className="tt-home-score"><b>99.10</b><span>ATAR, Priya S. The top score in our published reviews.</span></div>
+          <div className="tt-home-quote"><p>Her tutor built her confidence session by session.</p><span>Parent of Amara K.</span></div>
         </div>
       </section>
 
-      {/* WHY TITANIUM */}
-      <section className="why">
-        <div className="why-inner">
-          <div className="why-photo-col slide-left">
-            <Image
-              src="/lecture.jpg"
-              alt="Titanium Tutoring team in session"
-              className="why-photo"
-              width={800}
-              height={560}
-              style={{ objectFit: 'cover' }}
-            />
-            <div className="why-photo-placeholder" style={{ display: 'none' }}>
-              <span style={{ fontSize: '2.5rem', opacity: .25 }}>📸</span>
-              <span>Add your photo at<br /><code>public/lecture.jpg</code></span>
-            </div>
-            <div className="why-photo-badge">
-              <span className="why-badge-num">7+</span>
-              <span className="why-badge-lbl">Years of Results</span>
-            </div>
-          </div>
-          <div className="why-content-col slide-right">
-            <h2 className="section-title">Taught by Elite<br />Professionals</h2>
-            <p className="lead" style={{ marginTop: 14 }}>Our team includes qualified teachers, university lecturers, and subject-area specialists — each selected for their academic credentials and proven ability to produce results.</p>
-            <div className="why-grid">
-              {[
-                { title: "Pólya's Problem-Solving Method", desc: "Every session uses the four-step framework: Understand, Plan, Execute, Reflect. Students learn how to think, not just what to memorise." },
-                { title: 'Personalised to the Individual', desc: 'No cookie-cutter programmes. Our educators diagnose exactly where each student is losing marks and build a targeted plan from there.' },
-                { title: 'Nationally Press-Featured', desc: 'Our collective results have been independently recognised in The Advertiser, Herald Sun, Daily Telegraph, and Courier Mail.' },
-              ].map((w, i) => (
-                <div className="why-item" key={i}>
-                  <h4><span className="check-mark">✓</span>{w.title}</h4>
-                  <p>{w.desc}</p>
-                </div>
-              ))}
-            </div>
-            <div style={{ marginTop: 28 }}>
-              <Link href="/about" className="btn-gold-sm">Our Full Story →</Link>
-            </div>
-          </div>
+      <ResultsBand heading="How our students finish" items={results} />
+
+      <section className="tt-wrap tt-doors" id="programs">
+        <h2 className="tt-h2">Three ways up the mountain</h2>
+        <div>
+          {doors.map((d) => (
+            <article key={d.title}>
+              <div className={`tt-door-art tt-tone-${d.tone}`}><Icon name={d.icon} /></div>
+              <h3>{d.title}</h3>
+              <p>{d.body}</p>
+              <Link href={d.href} className="tt-btn tt-btn-line">{d.cta}</Link>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* PÓLYA METHOD */}
-      <section className="polya">
-        <div className="polya-inner">
-          <div className="section-header fade-in">
-            <h2 className="section-title">Understand. Plan. Execute. Reflect.</h2>
-            <p className="lead" style={{ marginTop: 14 }}>Inspired by George Pólya&apos;s How to Solve It — four steps we apply to every student, every week.</p>
-            <div className="section-rule" />
-          </div>
-          <div className="polya-grid">
-            {[
-              { n: '01', t: 'Understand', b: 'Diagnose exactly where the student is — strengths, gaps, and how they think about problems.' },
-              { n: '02', t: 'Plan', b: 'Build a personalised strategy: which topics to drill, which methods to rehearse, in what order.' },
-              { n: '03', t: 'Execute', b: 'Weekly sessions, worksheets and topic tests. The work is visible and the pace is measurable.' },
-              { n: '04', t: 'Reflect', b: 'Review every result. Adjust the plan. Repeat until the target is reached.' },
-            ].map(s => (
-              <div className="polya-card" key={s.n}>
-                <span className="polya-step">Step {s.n}</span>
-                <h3>{s.t}</h3>
-                <p>{s.b}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* GRADEFARM SPOTLIGHT */}
-      <section className="gf-spotlight">
-        <div className="gf-spotlight-inner">
+      <section className="tt-method" id="method">
+        <div className="tt-wrap">
+          <Image src="/lecture.jpg" alt="A Titanium tutor explaining an exam question at a projector screen" width={1200} height={900} sizes="(max-width: 960px) 100vw, 580px" />
           <div>
-            <div className="gf-wordmark">gradefarm<span>.</span></div>
-            <p className="gf-headline">The Study Platform That Adapts to You</p>
-            <p className="gf-desc">gradefarm. learns what your student struggles with and keeps drilling until they don&apos;t. Built on the same principles as our tutoring sessions — adaptive, personalised, and free to start.</p>
-            <div className="gf-pills">
-              <span className="gf-pill">Adaptive Practice</span>
-              <span className="gf-pill">VCE &amp; SACE Subjects</span>
-              <span className="gf-pill">Built for Australia</span>
-              <span className="gf-pill">Free to Start</span>
-            </div>
-            <div className="gf-actions">
-              <a href="https://www.gradefarm.com.au" target="_blank" rel="noopener noreferrer" className="gf-btn-primary">Try GradeFarm Free →</a>
-              <a href="https://www.gradefarm.com.au" target="_blank" rel="noopener noreferrer" className="gf-btn-ghost">gradefarm.com.au ↗</a>
-            </div>
-          </div>
-          <div className="gf-card-wrap">
-            <div className="gf-card">
-              <div className="gf-card-header">
-                <span className="gf-card-subject">Organic Chemistry</span>
-                <span className="gf-card-priority">🔥 Priority</span>
-              </div>
-              <p className="gf-card-q">What is the IUPAC name for CH₃CH₂CH₂COOH?</p>
-              <div className="gf-card-options">
-                <div className="gf-card-option gf-correct">
-                  <span className="gf-card-option-letter">A</span>
-                  <span className="gf-card-option-text">Butanoic acid</span>
-                </div>
-                <div className="gf-card-option">
-                  <span className="gf-card-option-letter">B</span>
-                  <span className="gf-card-option-text">Propanoic acid</span>
-                </div>
-                <div className="gf-card-option">
-                  <span className="gf-card-option-letter">C</span>
-                  <span className="gf-card-option-text">Pentanoic acid</span>
-                </div>
-                <div className="gf-card-option">
-                  <span className="gf-card-option-letter">D</span>
-                  <span className="gf-card-option-text">Ethanoic acid</span>
-                </div>
-              </div>
-              <div className="gf-card-footer">
-                <span className="gf-card-brand">gradefarm · by Titanium Tutoring</span>
-                <span className="gf-card-streak">🔥 3 streak</span>
-              </div>
-            </div>
+            <h2 className="tt-h2">We teach how to think, not what to memorise</h2>
+            <ol>{steps.map(([name, body]) => <li key={name}><b>{name}</b><span>{body}</span></li>)}</ol>
+            <p>The four steps come from George Pólya’s How to Solve It.</p>
+            <Link href="/about" className="tt-btn tt-btn-navy">Read our story</Link>
           </div>
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section className="testimonials">
-        <div className="testimonials-inner">
-          <div className="section-header fade-in">
-            <h2 className="section-title">Champions in Their Own Right</h2>
-            <div className="section-rule" />
-          </div>
-          <div className="testimonials-grid">
-            {homeTestimonials.map((t, i) => (
-              <div className="testimonial-card fade-in" key={i} data-delay={`${i * 80}`}>
-                <span className={`testimonial-cat tcat-${t.cat}`}>{catLabel[t.cat]}</span>
-                <blockquote>&ldquo;{t.q}&rdquo;</blockquote>
-                <div className="testimonial-footer">
-                  <span className="testimonial-name">{t.name}</span>
-                  <span className="testimonial-badge">{t.badge}</span>
-                </div>
+      <Reviews heading="Parents and students, in their words" items={reviews} />
+
+      <section className="tt-wrap tt-subjects">
+        <h2 className="tt-h2">Pick a subject</h2>
+        <div>
+          {subjects.map((s) => (
+            <Link key={s.title} href="/programs/high-school#subjects" className="tt-tone-white">
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+                <div>{s.courses.map((c) => <span key={c}>{c}</span>)}</div>
               </div>
-            ))}
-          </div>
-          <div style={{ textAlign: 'center', marginTop: 36 }}>
-            <Link href="/results" className="btn-navy-sm">See All Results →</Link>
-          </div>
+              <Icon name={s.icon} />
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* MOTTO BANNER */}
-      <div className="motto-banner">
-        <div className="motto-banner-inner">
-          <div className="motto-display">Per Aspera Ad Astra</div>
-          <p className="motto-translation">&ldquo;Through hardships, to the stars.&rdquo;</p>
-          <p className="motto-sub">The principle behind everything we do</p>
-          <Link href="/contact" className="btn-gold">Book a Call</Link>
+      <section className="tt-press">
+        <div className="tt-wrap">
+          <span>As featured in</span>
+          {['The Advertiser', 'Herald Sun', 'The Daily Telegraph', 'The Courier-Mail'].map((n) => <b key={n}>{n}</b>)}
         </div>
-      </div>
-    </div>
+      </section>
+
+      <ClosingCall
+        heading="One call. A clearer path."
+        body="Tell us where your child is losing marks. We will tell you what we would do about it, and you keep the plan either way."
+      />
+    </main>
   )
 }

@@ -45,7 +45,7 @@ export default function Results() {
       </div>
 
       {/* TESTIMONIALS */}
-      <section className="testimonials">
+      <section className="testimonials" id="reviews">
         <div className="testimonials-inner">
           <div className="section-header fade-in">
             <span className="eyebrow">Student &amp; Parent Stories</span>
@@ -70,7 +70,7 @@ export default function Results() {
       </section>
 
       {/* IN THE NEWS */}
-      <section className="news">
+      <section className="news" id="news">
         <div className="news-inner">
           <div className="section-header fade-in">
             <span className="eyebrow">Media Coverage</span>
