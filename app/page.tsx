@@ -74,7 +74,7 @@ export default function Home() {
         </div>
         <div className="tt-home-art">
           <Image src={classPhoto.src} alt={classPhoto.alt} width={1320} height={990} sizes="(max-width: 960px) 100vw, 580px" style={{ objectPosition: classPhoto.position }} priority />
-          <div className="tt-home-score"><b>99.10</b><span>ATAR, Priya S. The top score in our published reviews.</span></div>
+          <div className="tt-home-score"><b>99.95</b><span>Our top student ATAR.</span></div>
           <div className="tt-home-quote"><p>Her tutor built her confidence session by session.</p><span>Parent of Amara K.</span></div>
         </div>
       </section>
