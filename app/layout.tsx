@@ -7,7 +7,7 @@ import Nav from './components/Nav'
 import Footer from './components/Footer'
 import CookieBanner from './components/CookieBanner'
 import SiteChrome from './components/SiteChrome'
-import { testimonials } from './data/testimonials'
+import { shortName, testimonials } from './data/testimonials'
 
 const instrumentSans = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' })
 
@@ -35,7 +35,7 @@ const schemaReviews = testimonials
   .slice(0, SCHEMA_REVIEW_COUNT)
   .map((t) => ({
     '@type': 'Review',
-    author: { '@type': 'Person', name: t.name },
+    author: { '@type': 'Person', name: shortName(t) },
     reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
     reviewBody: t.q,
   }))

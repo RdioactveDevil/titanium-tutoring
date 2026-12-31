@@ -18,6 +18,14 @@ export type Testimonial = {
   author: string
 }
 
+/** Students' surnames stay off the site: "Mei Lin" shows as "Mei L." */
+export function shortName(t: Testimonial): string {
+  if (t.name === 'Undisclosed') return t.author === 'parent' ? 'A parent' : 'A student'
+  if (t.name.startsWith('Parent of')) return t.name.replace('Two Students', 'two students')
+  const [first, last] = t.name.split(' ')
+  return last ? `${first} ${last[0]}.` : first
+}
+
 export const testimonials: Testimonial[] = [
   { cat: 'atar', q: 'The Accelerate Methods program gave me the frameworks I needed to tackle any exam question. The regular worksheets and the Exam Tracker kept me consistent right through to the final exams. I genuinely could not have hit this score without Titanium.', name: 'Alex Fazzioni', badge: 'ATAR 98.55', author: 'student' },
   { cat: 'scholarship', q: 'Before joining Titanium I was struggling with essays and tricky maths problems. My tutor broke things down step by step and the English Writing Mastery program taught me to write essays that stood out. I got my scholarship and I am incredibly grateful.', name: 'Jasmine Manning', badge: 'Scholarship Winner', author: 'student' },
@@ -69,19 +77,4 @@ export const testimonials: Testimonial[] = [
   { cat: 'atar', q: 'The essay feedback I received was more detailed than anything my school teacher provided. My tutor tracked my writing habits across every submission and helped me eliminate recurring weaknesses one by one.', name: 'Isabella Santos', badge: 'ATAR 97.85', author: 'student' },
   { cat: 'atar', q: "I had been predicted a 78. I finished with an 89. Titanium's exam strategy sessions — learning how to read a question and structure time — were things I wish I had started a year earlier.", name: 'Nathan Clarke', badge: 'ATAR 89.15', author: 'student' },
   { cat: 'atar', q: "My daughter is now at her first-preference university. The investment in Titanium tutoring was the single best financial decision we made in her final two years of school.", name: 'Parent of Grace L.', badge: 'ATAR 98.00', author: 'parent' },
-]
-
-export const homeTestimonials: Testimonial[] = [
-  testimonials[0],
-  testimonials[1],
-  testimonials[2],
-  testimonials[3],
-  testimonials[5],
-]
-
-export const contactTestimonials: Testimonial[] = [
-  testimonials[7],
-  testimonials[16],
-  testimonials[38],
-  testimonials[4],
 ]

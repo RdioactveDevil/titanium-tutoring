@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { testimonials } from '@/app/data/testimonials'
+import { shortName, testimonials } from '@/app/data/testimonials'
 import type { Program } from '@/app/data/programs/types'
 import Icon from './Icon'
 import { Picker, PickerProvider, PickerTiles } from './Picker'
@@ -35,7 +35,7 @@ function structuredData(p: Program) {
       },
       review: reviews.slice(0, 5).map((t) => ({
         '@type': 'Review',
-        author: { '@type': 'Person', name: t.name },
+        author: { '@type': 'Person', name: shortName(t) },
         reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
         reviewBody: t.q,
       })),
