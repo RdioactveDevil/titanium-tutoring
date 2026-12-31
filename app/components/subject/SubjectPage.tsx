@@ -100,15 +100,19 @@ export default function SubjectPage({ subject: s }: { subject: Subject }) {
 
       <section className="sj-founder" id="founder">
         <div className="sj-in">
-          <h2>{s.founder.headline}</h2>
           <div className="sj-letter">
-            <Image src="/medmaxxers/founder.webp" alt="Dr Adhyayan Verma, smiling, with a stethoscope around his neck" width={408} height={682} unoptimized />
-            <div>
-              <p className="sj-lead">{s.founder.lead}</p>
-              <p>{s.founder.body}</p>
-              <p className="sj-end">{s.founder.end}</p>
-              <p className="sj-who"><b>Dr Adhyayan Verma, MD</b>Founder, Titanium Tutoring</p>
-            </div>
+            <figure>
+              <Image src="/medmaxxers/founder.webp" alt="Dr Adhyayan Verma, smiling, with a stethoscope around his neck" width={408} height={682} unoptimized />
+              <figcaption>{s.founder.caption}</figcaption>
+            </figure>
+            <h2>{s.founder.heading}</h2>
+            <p className="sj-opening">{s.founder.opening}</p>
+            {s.founder.before.map((p) => <p key={p}>{p}</p>)}
+            <p className="sj-said">{s.founder.said}</p>
+            {s.founder.after.map((p) => <p key={p}>{p}</p>)}
+            <p className="sj-end">{s.founder.end}</p>
+            <p className="sj-sign">Adhyayan</p>
+            <p className="sj-who"><b>Dr Adhyayan Verma, MD</b>Founder, Titanium Tutoring</p>
           </div>
         </div>
       </section>

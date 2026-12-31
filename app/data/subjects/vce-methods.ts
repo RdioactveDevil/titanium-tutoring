@@ -85,10 +85,20 @@ export const vceMethods: Subject = {
     ],
   },
   founder: {
-    headline: 'I sat it too.',
-    lead: 'Dear student, my name is Adhyayan Verma. I sat Methods, and now I’m a doctor.',
-    body: 'Since then, my team and I have tutored hundreds of students.',
-    end: 'Now it’s your turn.',
+    heading: 'Dear student,',
+    opening: 'I failed my first maths test in Australia.',
+    before: [
+      'I’d just moved here from Saudi Arabia, in Year 10. I didn’t know what trigonometry was. I was the clueless one at the back of the class, asking my friends for help.',
+      'I got a D in the exam. Then, when it was time to pick subjects, my teacher told me:',
+    ],
+    said: '“You’ll barely pass Methods.”',
+    after: [
+      'So I spent that summer on Methods. Every concept, from every book I could find: American, British, Indian, Korean, Chinese, IB.',
+      'The very next year, I topped my cohort at a select-entry school. The friends I used to ask for help were now asking me.',
+      'That’s why I teach. Nobody should feel that helpless in Methods. You only need to ask.',
+    ],
+    end: 'If a Year 10 failure can do it, so can you.',
+    caption: 'From a D to a doctor.',
   },
   score: {
     heading: 'Three results make your study score',

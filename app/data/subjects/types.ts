@@ -16,7 +16,8 @@ export type Subject = {
   results: { heading: string; items: { result: string; name: string }[] }
   features: { heading: string; groups: { title: string; items: { icon: IconName; title: string }[] }[] }
   topics: { heading: string; folders: { tab: string; title: string; points: string[] }[] }
-  founder: { headline: string; lead: string; body: string; end: string }
+  /** A letter in the founder's own words. `said` is the line a teacher once told them, written in red pen. */
+  founder: { heading: string; opening: string; before: string[]; said: string; after: string[]; end: string; caption: string }
   score: { heading: string; parts: { percent: number; label: string }[] }
   /** Months count from 0 (start of January) to 11 (end of November). */
   year: { heading: [string, string]; bars: { label: string; from: number; to: number }[]; exams: { from: number; to: number } }
