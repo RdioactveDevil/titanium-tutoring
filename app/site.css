@@ -84,6 +84,8 @@ main.tt{background:#fff;overflow-x:clip}
 /* Over a dark hero the bar starts clear, then turns navy once the page moves */
 .tt-nav-dark{margin-bottom:calc(var(--nav-h) * -1);background:transparent;--bar-ink:#fff;--bar-pill:#ffffff1f;transition:background .3s}
 .tt-nav-dark.is-scrolled{background:var(--navy);box-shadow:none}
+.tt-nav-paper{margin-bottom:calc(var(--nav-h) * -1);transition:background .3s}
+.tt-nav-paper:not(.is-scrolled,.is-menu-open){background:transparent;--bar-pill:#fff}
 .tt-nav-dark.is-menu-open{background:var(--navy)}
 @media(min-width:1040px){.tt-nav-dark .tt-nav-top[aria-expanded="true"]{background:#fff;color:var(--navy)}}
 

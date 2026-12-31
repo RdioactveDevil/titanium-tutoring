@@ -51,17 +51,22 @@ export default function SubjectPage({ subject: s }: { subject: Subject }) {
     <main className={`sj ${hand.variable}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(s)) }} />
 
-      <section className="sj-hero">
+      <section className="sj-hero sj-graph">
         <div className="sj-in">
-          <h1>{s.name}</h1>
-          <p className="sj-promise">{s.promise.first}<br />{s.promise.before} <mark>{s.promise.mark}</mark> {s.promise.after}</p>
-          <p className="sj-classes">{s.classes}</p>
-          <div className="sj-actions">
-            <Link href="/contact" className="sj-btn">Book a free call</Link>
-            <a href="#included" className="sj-btn sj-btn-line">See what you get</a>
+          <div className="sj-intro">
+            <h1>{s.name}</h1>
+            <p className="sj-promise">{s.promise.first}<br /><span>{s.promise.before} <mark>{s.promise.mark}</mark> {s.promise.after}</span></p>
+            <p className="sj-classes">{s.classes}</p>
+            <div className="sj-actions">
+              <Link href="/contact" className="sj-btn">Book a free call</Link>
+              <a href="#included" className="sj-btn sj-btn-line">See what you get</a>
+            </div>
           </div>
           <div className="sj-photo">
-            <Image src={s.photo.src} alt={s.photo.alt} width={1120} height={630} sizes="(max-width: 1168px) 100vw, 1120px" style={{ objectPosition: s.photo.position }} loading="eager" />
+            <div>
+              <Image src={s.photo.src} alt={s.photo.alt} width={1200} height={900} sizes="(max-width: 960px) 100vw, 600px" loading="eager" fetchPriority="high" />
+              {s.photo.pen && <svg viewBox="0 0 1200 900" aria-hidden="true">{s.photo.pen.map((d) => <path key={d} d={d} pathLength={1} />)}</svg>}
+            </div>
             {s.photo.note && <p className="sj-note"><b>{s.photo.note[0]}</b>{s.photo.note[1]}</p>}
           </div>
         </div>

@@ -128,6 +128,8 @@ const menus: Menu[] = [
 
 // Pages whose dark hero runs up behind the menu bar
 const darkHeroPages = ['/programs/medmaxxers']
+// Pages whose graph paper runs up behind the menu bar
+const paperHeroPages = [`${hs}/vce-methods`]
 
 const isWide = () => window.matchMedia('(min-width: 1040px)').matches
 
@@ -214,6 +216,7 @@ export default function Nav() {
   const className = [
     'tt tt-nav',
     darkHeroPages.includes(path) && 'tt-nav-dark',
+    paperHeroPages.includes(path) && 'tt-nav-paper',
     scrolled && 'is-scrolled',
     menuOpen && 'is-menu-open',
   ].filter(Boolean).join(' ')

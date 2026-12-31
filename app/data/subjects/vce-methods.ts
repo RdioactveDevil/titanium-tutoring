@@ -16,8 +16,12 @@ export const vceMethods: Subject = {
   photo: {
     src: '/lecture.jpg',
     alt: 'A Titanium tutor explaining the last question of an exam, with a chart of how few students got each part',
-    position: '50% 12%',
     note: ['Only 7% got part 5ci.', 'We teach that part.'],
+    // A circle around "5ci. 7%" on the slide, then an arrow down to the note
+    pen: [
+      'M268 372C232 344 146 356 128 398C112 438 170 452 220 440C276 426 300 384 262 366C244 358 222 358 206 362',
+      'M126 412C70 470 52 580 84 706M58 676L86 712L108 670',
+    ],
   },
   results: {
     heading: 'Some of our students’ ATARs',

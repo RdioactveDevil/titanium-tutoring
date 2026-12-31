@@ -11,7 +11,8 @@ export type Subject = {
   /** "You know the maths. Now get the [marks] for it." */
   promise: { first: string; before: string; mark: string; after: string }
   classes: string
-  photo: { src: string; alt: string; position: string; note?: [string, string] }
+  /** A 4:3 photo. `pen` holds red pen strokes, drawn on a 1200 by 900 grid over it. */
+  photo: { src: string; alt: string; note?: [string, string]; pen?: string[] }
   results: { heading: string; items: { result: string; name: string }[] }
   features: { heading: string; groups: { title: string; items: { icon: IconName; title: string }[] }[] }
   topics: { heading: string; folders: { tab: string; title: string; points: string[] }[] }
