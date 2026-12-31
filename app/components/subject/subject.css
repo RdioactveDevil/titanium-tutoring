@@ -26,7 +26,8 @@
   & .sj-promise span{white-space:nowrap}
   & mark{display:inline-block;padding:0 .22em;border-radius:6px;background:var(--yellow);color:inherit;line-height:1.22}
   & .sj-classes{max-width:34em;margin-top:26px;color:var(--soft);font-size:19px;text-wrap:pretty}
-  & .sj-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  & .sj-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:fit-content;margin-top:26px}
+  & .sj-actions .sj-btn{justify-content:center;text-align:center}
   & .sj-photo{position:relative;margin-bottom:30px;padding:clamp(8px,1vw,14px);border:2px solid var(--ink);background:#fff;transform:rotate(1.6deg)}
   & .sj-photo>div{position:relative}
   & .sj-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
@@ -121,6 +122,8 @@
   @media(max-width:960px){
     & .sj-hero{padding-block:calc(var(--nav-h) + 28px) 72px}
     & .sj-hero .sj-in{grid-template-columns:minmax(0,1fr)}
+    & .sj-intro{text-align:center}
+    & .sj-classes,& .sj-actions{margin-inline:auto}
     & .sj-photo{transform:none}
   }
   @media(max-width:820px){
@@ -130,6 +133,7 @@
   }
   @media(max-width:480px){
     & .sj-promise{font-size:min(25px,7.2vw)}
+    & .sj-actions{grid-template-columns:1fr}
         & .sj-tabs{gap:3px} .sj-tabs{gap:3px}
     & .sj-tabs button{font-size:min(12.5px,3.3vw)}
     & .sj-score li{padding-inline:8px;font-size:min(14px,3.7vw)}
