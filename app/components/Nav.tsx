@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
 import Icon, { type IconName } from './site/Icon'
 
 type MenuLink = { label: string; href: string; note?: string }
@@ -234,8 +233,8 @@ export default function Nav() {
     <header ref={header} className={className} onPointerLeave={leave} onPointerEnter={stayOpen}>
       <div className="tt-wrap tt-nav-bar">
         <Link href="/" className="tt-nav-brand" onClick={close} aria-label="Titanium Tutoring, home">
-          <Image src="/logo-icon.png" alt="" width={48} height={48} priority />
-          <span>Titanium<br />Tutoring</span>
+          <i className="tt-lion" />
+          <span>Titanium Tutoring</span>
         </Link>
         <nav aria-label="Main" id="main-menu" className="tt-nav-menu">
           <ul>

@@ -45,8 +45,13 @@ main.tt{background:#fff;overflow-x:clip}
 .tt-nav{position:sticky;top:0;z-index:100;height:var(--nav-h);background:#fff;--bar-ink:var(--navy);--bar-pill:var(--sky)}
 .tt-nav.is-scrolled{box-shadow:0 1px 0 var(--sky-line)}
 .tt-nav-bar{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.tt-nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--bar-ink);font-family:var(--display);font-size:19px;line-height:1.1;letter-spacing:.03em;text-transform:uppercase}
-.tt-nav-brand img{border-radius:50%;background:var(--navy)}
+.tt-nav-brand{display:flex;align-items:center;gap:clamp(8px,.8vw,14px);text-decoration:none;color:var(--bar-ink);font-family:var(--display);font-size:clamp(16px,1.65vw,28px);line-height:1.1;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+/* The lion is a shape filled with the text colour, so it can change with the bar */
+.tt-lion{flex:none;display:block;width:clamp(46px,3.4vw,62px);aspect-ratio:1;background:currentColor;-webkit-mask:url(/lion.png) center/contain no-repeat;mask:url(/lion.png) center/contain no-repeat}
+.tt-nav-dark .tt-lion,.tt-footer .tt-lion{background:var(--gold)}
+.tt-nav-brand span{padding-top:.14em}
+@media(min-width:600px) and (max-width:1039px){.tt-nav-brand{gap:12px;font-size:23px}.tt-nav-brand .tt-lion{width:54px}}
+@media(max-width:379px){.tt-nav-brand span{width:min-content;white-space:normal}}
 .tt-nav-menu ul{list-style:none}
 .tt-nav-top{border:0;background:transparent;color:var(--bar-ink);font-size:16px;font-weight:600;cursor:pointer}
 .tt-nav-sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:32px}
@@ -63,6 +68,9 @@ main.tt{background:#fff;overflow-x:clip}
 .tt-nav-mobile-call{display:none}
 @media(min-width:1040px){
   .tt-nav-toggle{display:none}
+  .tt-nav-bar{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
+  .tt-nav-brand{justify-self:start}
+  .tt-nav-cta{justify-self:end}
   .tt-nav-menu ul{display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--bar-pill)}
   .tt-nav-top{min-height:44px;padding:0 20px;border-radius:999px}
   .tt-nav-top.is-active{box-shadow:inset 0 0 0 1.5px var(--bar-ink)}
@@ -93,7 +101,7 @@ main.tt{background:#fff;overflow-x:clip}
 @media(min-width:1040px){
   /* The dimming, the bar and the menu all fade together, on one timing */
   .tt-nav{--fade:.38s cubic-bezier(.4,0,.2,1);transition:background var(--fade),box-shadow var(--fade)}
-  .tt-nav-brand,.tt-nav-top,.tt-nav-menu ul{transition:color var(--fade),background var(--fade)}
+  .tt-nav-brand,.tt-lion,.tt-nav-top,.tt-nav-menu ul{transition:color var(--fade),background var(--fade)}
   .tt-nav-dim{display:block;position:fixed;inset:0;z-index:99;visibility:hidden;opacity:0;background:#05134a99;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .38s cubic-bezier(.4,0,.2,1),visibility .38s}
   .tt-nav-dim.is-on{visibility:visible;opacity:1}
   .tt .tt-nav-panel{display:block !important;visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity var(--fade),transform var(--fade),visibility .38s}
@@ -101,13 +109,14 @@ main.tt{background:#fff;overflow-x:clip}
   /* Moving between menus swaps them on the spot, without fading out in between */
   .tt .tt-nav-panel:not(.is-last) .tt-nav-sheet{visibility:hidden}
   .tt-nav:not(.has-open-panel) .tt-nav-sheet,.tt-nav-panel:not(.is-last) .tt-nav-sheet{pointer-events:none}
+  .tt-nav.has-open-panel .tt-lion{background:var(--gold)}
   /* The bar goes clear so the logo and menu sit on the dimmed page */
   .tt-nav.has-open-panel{background:transparent;box-shadow:none;--bar-ink:#fff;--bar-pill:#fff}
   .tt-nav.has-open-panel .tt-nav-top:not([aria-expanded="true"]){color:var(--navy)}
   .tt-nav.has-open-panel .tt-nav-top.is-active:not([aria-expanded="true"]){box-shadow:inset 0 0 0 1.5px var(--navy)}
   .tt-nav.has-open-panel .tt-nav-top[aria-expanded="true"]{background:var(--navy);color:#fff}
 }
-@media(prefers-reduced-motion:reduce){.tt-nav,.tt-nav-dim,.tt-nav-brand,.tt-nav-top,.tt-nav-menu ul,.tt .tt-nav-panel{transition:none}}
+@media(prefers-reduced-motion:reduce){.tt-nav,.tt-nav-dim,.tt-nav-brand,.tt-lion,.tt-nav-top,.tt-nav-menu ul,.tt .tt-nav-panel{transition:none}}
 .tt-nav-dark.is-menu-open{background:var(--navy)}
 @media(min-width:1040px){.tt-nav-dark .tt-nav-top[aria-expanded="true"]{background:#fff;color:var(--navy)}}
 
@@ -116,7 +125,7 @@ footer.tt-footer{padding:64px 0 32px;border-top:0;background:var(--navy-900);col
 .tt-footer > .tt-wrap{display:flex;flex-direction:column;gap:40px}
 .tt-footer-top{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;padding-bottom:32px;border-bottom:1px solid #ffffff30}
 .tt-footer-brand{display:flex;align-items:center;gap:16px}
-.tt-footer-brand img{border-radius:50%;background:var(--navy)}
+.tt-footer-brand .tt-lion{width:72px}
 .tt-footer-brand b{display:block;font-family:var(--display);font-size:22px;font-weight:400;line-height:1.1;text-transform:uppercase;letter-spacing:.03em}
 .tt-footer-brand span{display:block;margin-top:4px;font-size:15px;color:var(--gold)}
 .tt-footer-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:32px}

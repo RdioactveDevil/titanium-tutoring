@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import Image from 'next/image'
 
 const columns = [
   {
@@ -40,7 +39,7 @@ export default function Footer() {
       <div className="tt-wrap">
         <div className="tt-footer-top">
           <div className="tt-footer-brand">
-            <Image src="/logo-icon.png" alt="" width={64} height={64} />
+            <i className="tt-lion" />
             <div><b>Titanium Tutoring</b><span>Per aspera ad astra</span></div>
           </div>
           <div className="tt-actions">
