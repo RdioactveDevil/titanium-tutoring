@@ -1,0 +1,158 @@
+import type { Program } from './types'
+
+const subtests = ['verbal', 'decisions', 'quantitative', 'judgement', 'mocks']
+
+export const ucatPreparation: Program = {
+  slug: 'ucat-preparation',
+  path: '/programs/medical-school-admissions/ucat-preparation',
+  parent: { name: 'Medical School Admissions', path: '/programs/medical-school-admissions' },
+  breadcrumb: 'UCAT Preparation',
+  headline: ['Beat the Clock', 'UCAT Preparation'],
+  intro: 'All four subtests, on the clock from day one. In Adelaide, Melbourne and online.',
+  tiles: [
+    { topic: 'verbal', label: 'Verbal', name: 'Verbal Reasoning', icon: 'english' },
+    { topic: 'decisions', label: 'Decisions', name: 'Decision Making', icon: 'venn' },
+    { topic: 'quantitative', label: 'Numbers', name: 'Quantitative Reasoning', icon: 'bars' },
+    { topic: 'judgement', label: 'Judgement', name: 'Situational Judgement', icon: 'scales' },
+    { topic: 'plan', label: 'Your plan', name: 'Your UCAT plan', icon: 'calendar' },
+    { topic: 'mocks', label: 'Mock tests', icon: 'test' },
+  ],
+  picker: {
+    question: 'when do you sit the UCAT?',
+    remember: 'ucat-when',
+    changeLabel: 'Change timing',
+    otherwise: 'Not sure if you need to sit it?',
+    preview: { heading: 'Your UCAT plan', title: 'Where to begin', tabs: ['Your plan', 'Verbal', 'Decisions', 'Numbers', 'Judgement'], icon: 'calendar' },
+    answers: [
+      { id: 'next-year', label: 'Next year', note: 'I’m planning ahead', heading: 'Starting early', tabs: ['plan-early', ...subtests] },
+      { id: 'this-year', label: 'This year', note: 'Months to go', heading: 'Three to six months out', tabs: ['plan-months', ...subtests] },
+      { id: 'soon', label: 'Very soon', note: 'Weeks to go', heading: 'The final weeks', tabs: ['plan-weeks', ...subtests] },
+    ],
+    tabs: {
+      'plan-early': {
+        topic: 'plan',
+        label: 'Your plan',
+        title: 'Look first, drill later',
+        icon: 'calendar',
+        desc: 'School comes first for now. We find your weak spots and build slowly.',
+        points: ['Diagnostic across all four subtests', 'Reading speed and mental arithmetic', 'One subtest at a time', 'A plan that fits around Year 11 and 12'],
+      },
+      'plan-months': {
+        topic: 'plan',
+        label: 'Your plan',
+        title: 'Ten to twenty sessions',
+        icon: 'calendar',
+        desc: 'The usual path. Technique first, then speed.',
+        points: ['Diagnostic across all four subtests', 'Weakest subtest first', 'Technique, then timed sets', 'Full mock tests before the real one'],
+      },
+      'plan-weeks': {
+        topic: 'plan',
+        label: 'Your plan',
+        title: 'Only what moves your score',
+        icon: 'calendar',
+        desc: 'No time for everything, so we choose carefully.',
+        points: ['A full mock to see where you stand', 'The question types costing you most', 'When to skip and when to guess', 'A calm plan for the day before'],
+      },
+      verbal: {
+        topic: 'verbal',
+        label: 'Verbal',
+        title: 'Verbal Reasoning',
+        icon: 'english',
+        desc: 'Find the answer in the passage without reading every word.',
+        points: ['True, False and Can’t Tell', 'Inference versus stated fact', 'Scanning for keywords', 'Timed sets with error analysis'],
+      },
+      decisions: {
+        topic: 'decisions',
+        label: 'Decisions',
+        title: 'Decision Making',
+        icon: 'venn',
+        desc: 'The subtest most students underestimate. It is logic, and logic can be taught.',
+        points: ['Syllogisms and deduction', 'Venn diagrams', 'Probability and statistics', 'Picking the strongest argument'],
+      },
+      quantitative: {
+        topic: 'quantitative',
+        label: 'Numbers',
+        title: 'Quantitative Reasoning',
+        icon: 'bars',
+        desc: 'The maths is not hard. Doing it this fast is.',
+        points: ['Mental arithmetic', 'Ratios, rates and percentages', 'Tables, graphs and charts', 'Which questions to leave'],
+      },
+      judgement: {
+        topic: 'judgement',
+        label: 'Judgement',
+        title: 'Situational Judgement',
+        icon: 'scales',
+        desc: 'It tests professional values, not personality. We show you how it is marked.',
+        points: ['Medical ethics', 'Honesty and professionalism', 'Patient safety and confidentiality', 'Appropriate or not, and how much'],
+      },
+      mocks: {
+        topic: 'mocks',
+        label: 'Mock tests',
+        title: 'Full mock tests',
+        icon: 'test',
+        desc: 'All four subtests in one sitting, so the real one feels like another practice.',
+        points: ['Real timing, start to finish', 'Every mistake debriefed', 'Building two hours of focus', 'What to fix before the next one'],
+      },
+    },
+  },
+  results: {
+    heading: 'Where our UCAT students got to',
+    items: [
+      { result: '90th percentile', name: 'Titanium student' },
+      { result: 'Monash Medicine', name: 'Callum D.' },
+      { result: 'UNSW Medicine', name: 'Arjun M.' },
+      { result: 'Medical offer', name: 'Zara A.' },
+    ],
+  },
+  feature: {
+    visual: { kind: 'icon', icon: 'test' },
+    heading: 'We test you before we teach you',
+    body: 'Your first session is a diagnostic across all four subtests. After that, every session goes to the questions costing you the most.',
+    quote: {
+      quote: 'I sat the UCAT three times without Titanium. The fourth time, with their preparation program, I scored in the 90th percentile.',
+      name: 'Titanium student',
+      result: 'UCAT 90th percentile',
+    },
+  },
+  timing: {
+    heading: '184 questions in 111 minutes',
+    items: [
+      { title: 'Verbal Reasoning', body: '44 questions in 22 minutes. That is 30 seconds each.' },
+      { title: 'Decision Making', body: '35 questions in 37 minutes. About a minute each.' },
+      { title: 'Quantitative Reasoning', body: '36 questions in 26 minutes. About 43 seconds each.' },
+      { title: 'Situational Judgement', body: '69 questions in 26 minutes. About 23 seconds each.' },
+    ],
+  },
+  reviews: {
+    heading: 'Future doctors, in their words',
+    items: [
+      { quote: 'The structured reasoning drills and timed practice finally made everything click.', name: 'Titanium student', result: 'UCAT 90th percentile' },
+      { quote: 'The Titanium tutor who prepared me for my UCAT and Monash interview was a current medical student. That first-hand experience of the process was absolutely invaluable.', name: 'Callum D., student', result: 'Monash Medicine' },
+      { quote: 'My son was deferred for one year and used that time to work with Titanium on his UCAT and interview performance. He received an offer from UNSW Medicine the following cycle.', name: 'Parent of Arjun M.', result: 'UNSW Medicine' },
+      { quote: 'Titanium helped me with every layer of the medical admissions process. I am starting my degree this year.', name: 'Zara A., student', result: 'Medical school offer' },
+    ],
+  },
+  faqs: [
+    { q: 'What score do I need?', a: 'It changes every year and between universities, so we check the latest figures for the ones you are applying to. Verbal, Decision Making and Quantitative Reasoning now add up to a total out of 2700, and Situational Judgement is scored separately.' },
+    { q: 'When should I start?', a: 'Three to six months before your test. UCAT ANZ usually runs in July and August, so March or April is ideal.' },
+    { q: 'What happened to Abstract Reasoning?', a: 'It was removed in 2025. If a practice book still includes it, the book is out of date.' },
+    { q: 'What does it cost?', a: 'It depends on how many sessions you need. We map that out on a free call, before any cost discussion.' },
+    { q: 'Is it in person or online?', a: 'In person in Adelaide and Melbourne, and fully online across the rest of Australia.' },
+  ],
+  related: [
+    { title: 'Medical admissions', body: 'Interviews and applications too.', href: '/programs/medical-school-admissions' },
+    { title: 'MedMaxxers', body: 'The Year 12 group program in SA.', href: '/programs/medmaxxers' },
+    { title: 'Try six UCAT questions', body: 'Free, and on the real clock.', href: '/resources/ucat-gauntlet' },
+  ],
+  closing: {
+    heading: 'One call. A plan for all four.',
+    body: 'Tell us when you sit it and how practice is going. We will tell you where we would start, and you keep the plan either way.',
+  },
+  course: {
+    name: 'UCAT Preparation',
+    description: 'UCAT ANZ coaching for all four subtests, with a diagnostic, timed practice and full mock tests. In person in Adelaide and Melbourne, or online.',
+    level: 'Tertiary Entrance',
+    teaches: ['Verbal Reasoning', 'Decision Making', 'Quantitative Reasoning', 'Situational Judgement'],
+    reviewCategories: ['medical'],
+  },
+}

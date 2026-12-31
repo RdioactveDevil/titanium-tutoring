@@ -57,7 +57,7 @@ export function PickerTiles() {
   )
 }
 
-const answerTones = ['navy', 'gold', 'blue']
+const answerTones = ['navy', 'gold', 'blue', 'sky']
 
 export function Picker() {
   const { picker, tiles, answer, topic, setTopic, setAnswer } = usePicker()

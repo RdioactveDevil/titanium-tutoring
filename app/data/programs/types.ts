@@ -43,6 +43,8 @@ export type Program = {
   slug: string
   path: string
   breadcrumb: string
+  /** The page this one sits under, when that is not Programs itself. */
+  parent?: { name: string; path: string }
   headline: string[]
   intro: string
   tiles: Tile[]

@@ -131,7 +131,7 @@ export const primarySchool: Program = {
         icon: 'test',
         desc: 'Every question type, practised under time, so test day holds no surprises.',
         points: [
-          'Numeracy, with and without a calculator',
+          'Numeracy, without a calculator',
           'Reading: comprehension and inference',
           'Writing: narrative and persuasive prompts',
           'Grammar, spelling and punctuation',

@@ -10,7 +10,7 @@ const SITE = 'https://titaniumtutoring.com.au'
 
 function structuredData(p: Program) {
   const reviews = testimonials.filter((t) => p.course.reviewCategories.includes(t.cat) && t.name !== 'Undisclosed')
-  const crumbs = [['Home', '/'], ['Programs', '/programs'], [p.breadcrumb, p.path]]
+  const crumbs = [['Home', '/'], ['Programs', '/programs'], ...(p.parent ? [[p.parent.name, p.parent.path]] : []), [p.breadcrumb, p.path]]
   return [
     {
       '@context': 'https://schema.org',

@@ -1,13 +1,16 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { examStrategy } from "../../app/data/programs/exam-strategy";
 import { hastExam } from "../../app/data/programs/hast-exam";
 import { highSchool } from "../../app/data/programs/high-school";
 import { medicalAdmissions } from "../../app/data/programs/medical-school-admissions";
 import { middleSchool } from "../../app/data/programs/middle-school";
+import { naplan } from "../../app/data/programs/naplan";
 import { primarySchool } from "../../app/data/programs/primary-school";
+import { ucatPreparation } from "../../app/data/programs/ucat-preparation";
 import { answerCovers, currentTab, findAnswer, questionText, visibleTabs } from "../../app/components/site/picker-logic";
 
-const programs = [primarySchool, middleSchool, highSchool, hastExam, medicalAdmissions];
+const programs = [primarySchool, middleSchool, highSchool, hastExam, medicalAdmissions, naplan, examStrategy, ucatPreparation];
 
 describe.each(programs.map((p) => [p.slug, p] as const))("%s", (_, p) => {
   it("only names tabs that exist, and uses every tab", () => {

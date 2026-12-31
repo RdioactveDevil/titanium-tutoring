@@ -218,7 +218,7 @@ export const medicalAdmissions: Program = {
     { q: 'Is it in person or online?', a: 'In person in Adelaide and Melbourne, and fully online across the rest of Australia.' },
     {
       q: 'Which medical schools do you cover?',
-      a: 'Bond, Monash, UNSW, Flinders, Adelaide and all other Australian programs that use the UCAT and MMI interviews.',
+      a: 'Monash, UNSW, Flinders, Adelaide and other Australian programs that use the UCAT and MMI interviews. We have also helped a student into Bond, which runs its own selection process.',
     },
     { q: 'Is there a group program?', a: 'Yes. MedMaxxers brings Methods, Chemistry and UCAT together for Year 12s in South Australia, all year.' },
   ],
