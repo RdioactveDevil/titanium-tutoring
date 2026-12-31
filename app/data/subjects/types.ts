@@ -19,8 +19,8 @@ export type Subject = {
   /** A letter in the founder's own words. `said` is the line a teacher once told them, written in red pen. */
   founder: { heading: string; opening: string; before: string[]; said: string; after: string[]; end: string; caption: string }
   score: { heading: string; parts: { percent: number; label: string }[] }
-  /** Months count from 0 (start of January) to 11 (end of November). */
-  year: { heading: [string, string]; bars: { label: string; from: number; to: number }[]; exams: { from: number; to: number } }
+  /** Months count from 0 (start of January) to 11 (end of November). Left out until we know when teaching finishes. */
+  year?: { heading: [string, string]; bars: { label: string; from: number; to: number }[]; exams: { from: number; to: number } }
   quote: { headline: string; text: string; name: string; result: string }
   faqs: { q: string; a: string }[]
   closing: { heading: string; body: string }

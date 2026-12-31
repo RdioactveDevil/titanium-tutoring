@@ -143,14 +143,15 @@
     & .sj-letter img{height:270px}
   }
   @media(max-width:480px){
-    & .sj-promise{font-size:min(25px,7.2vw)}
+    & .sj-promise{font-size:min(25px,6.1vw)}
     & .sj-letter .sj-said{font-size:min(28px,7vw)}
     & .sj-letter figcaption{font-size:min(28px,7.2vw)}
     & .sj-letter .sj-who b{font-size:18px}
     & .sj-actions{grid-template-columns:1fr}
         & .sj-tabs{gap:3px} .sj-tabs{gap:3px}
-    & .sj-tabs button{font-size:min(12.5px,3.3vw)}
-    & .sj-score li{padding-inline:8px;font-size:min(14px,3.7vw)}
+    & .sj-tabs button{font-size:min(12.5px,3.1vw)}
+    & .sj-score li{min-width:min-content;padding-inline:8px;font-size:min(13px,3.4vw)}
+    & .sj-note{padding:12px 16px;font-size:min(24px,6.2vw)}
     & .sj-score b{font-size:min(32px,8vw)}
     & .sj-row div{padding-inline:6px;font-size:min(13px,3.4vw)}
   }

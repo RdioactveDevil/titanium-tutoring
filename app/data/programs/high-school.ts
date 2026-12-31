@@ -142,7 +142,7 @@ export const highSchool: Program = {
           'Differential calculus and applications',
           'Integral calculus and area under curves',
           'Discrete and continuous probability',
-          'Folio tasks and SAT preparation',
+          'Investigations and SAT preparation',
           'Performance Standard A techniques',
         ],
         guide: '/programs/high-school/sace-methods',

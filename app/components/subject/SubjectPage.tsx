@@ -126,19 +126,21 @@ export default function SubjectPage({ subject: s }: { subject: Subject }) {
         </div>
       </section>
 
-      <section className="sj-graph" id="year">
-        <div className="sj-in">
-          <h2>{s.year.heading[0]}<br />{s.year.heading[1]}</h2>
-          <div className="sj-year">
-            <div className="sj-chart">
-              <div className="sj-months">{months.map((m) => <span key={m}>{m}</span>)}</div>
-              {s.year.bars.map((b) => <div className="sj-row" key={b.label}><div style={span(b)}>{b.label}</div></div>)}
-              <div className="sj-exams" style={span(s.year.exams)} />
+      {s.year && (
+        <section className="sj-graph" id="year">
+          <div className="sj-in">
+            <h2>{s.year.heading[0]}<br />{s.year.heading[1]}</h2>
+            <div className="sj-year">
+              <div className="sj-chart">
+                <div className="sj-months">{months.map((m) => <span key={m}>{m}</span>)}</div>
+                {s.year.bars.map((b) => <div className="sj-row" key={b.label}><div style={span(b)}>{b.label}</div></div>)}
+                <div className="sj-exams" style={span(s.year.exams)} />
+              </div>
+              <p>exams</p>
             </div>
-            <p>exams</p>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="sj-quote" id="reviews">
         <div className="sj-in">

@@ -129,7 +129,7 @@ const menus: Menu[] = [
 // Pages whose dark hero runs up behind the menu bar
 const darkHeroPages = ['/programs/medmaxxers']
 // Pages whose graph paper runs up behind the menu bar
-const paperHeroPages = [`${hs}/vce-methods`]
+const paperHeroPages = ['vce-methods', 'sace-methods', 'sace-physics', 'sace-chemistry', 'sace-biology', 'sace-english'].map((s) => `${hs}/${s}`)
 
 const isWide = () => window.matchMedia('(min-width: 1040px)').matches
 

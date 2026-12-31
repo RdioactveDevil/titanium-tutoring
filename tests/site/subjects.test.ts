@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { saceBiology, saceChemistry, saceEnglish, saceMethods, sacePhysics } from "../../app/data/subjects/sace";
 import { vceMethods } from "../../app/data/subjects/vce-methods";
 import sitemap from "../../app/sitemap";
 
-const subjects = [vceMethods];
+const subjects = [vceMethods, saceMethods, sacePhysics, saceChemistry, saceBiology, saceEnglish];
 
 describe.each(subjects.map((s) => [s.path, s] as const))("%s", (_, s) => {
   it("is a real page, listed in the sitemap", () => {
@@ -18,11 +19,17 @@ describe.each(subjects.map((s) => [s.path, s] as const))("%s", (_, s) => {
     expect(s.score.parts.reduce((sum, p) => sum + p.percent, 0)).toBe(100);
   });
   it("draws the year inside the chart, with exam prep ending where exams start", () => {
+    if (!s.year) return;
     for (const b of [...s.year.bars, s.year.exams]) {
       expect(b.from).toBeLessThan(b.to);
       expect(b.to).toBeLessThanOrEqual(11);
     }
     expect(s.year.bars.at(-1)!.to).toBe(s.year.exams.from);
+  });
+  it("only talks about its own certificate", () => {
+    const text = JSON.stringify(s);
+    if (s.path.includes("/sace-")) expect(text).not.toMatch(/VCE|VCAA|\bSACs?\b|study score|Melbourne/);
+    else expect(text).not.toMatch(/SACE|\bSATs?\b|Adelaide/);
   });
   it("has photos that exist and no unfilled placeholders", () => {
     expect(existsSync(`public${s.photo.src}`)).toBe(true);
