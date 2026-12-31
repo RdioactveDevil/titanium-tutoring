@@ -219,9 +219,11 @@ export default function Nav() {
     paperHeroPages.includes(path) && 'tt-nav-paper',
     scrolled && 'is-scrolled',
     menuOpen && 'is-menu-open',
+    open && 'has-open-panel',
   ].filter(Boolean).join(' ')
 
   return (
+    <>
     <header ref={header} className={className} onPointerLeave={leave} onPointerEnter={stayOpen}>
       <div className="tt-wrap tt-nav-bar">
         <Link href="/" className="tt-nav-brand" onClick={close} aria-label="Titanium Tutoring, home">
@@ -280,5 +282,8 @@ export default function Nav() {
         </button>
       </div>
     </header>
+    {/* Puts the page out of focus while a desktop menu is open. A press on it closes the menu. */}
+    <div className={`tt-nav-dim${open ? ' is-on' : ''}`} aria-hidden="true" />
+    </>
   )
 }
