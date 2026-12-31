@@ -278,18 +278,20 @@ export default function Nav() {
             ))}
           </ul>
           <div className="tt-nav-mobile-call">
+            <a href="tel:+61456753747" className="tt-btn tt-btn-line">Call 0456 753 747</a>
             <Link href="/contact" className="tt-btn" onClick={close}>Book a free call</Link>
-            <a href="tel:+61456753747">0456 753 747</a>
           </div>
         </nav>
         <Link href="/contact" className="tt-btn tt-nav-cta" onClick={close}>Book a free call</Link>
-        <button type="button" className="tt-btn tt-nav-toggle" aria-expanded={menuOpen} aria-controls="main-menu" onClick={() => { setMenuOpen(!menuOpen); setOpen(null) }}>
-          {menuOpen ? 'Close' : 'Menu'}
+        <button type="button" className="tt-btn tt-nav-toggle" aria-expanded={menuOpen} aria-controls="main-menu" aria-label={menuOpen ? 'Close menu' : 'Menu'} onClick={() => { setMenuOpen(!menuOpen); setOpen(null) }}>
+          {menuOpen
+            ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20" /></svg>
+            : 'Menu'}
         </button>
       </div>
     </header>
-    {/* Puts the page out of focus while a desktop menu is open. A press on it closes the menu. */}
-    <div className={`tt-nav-dim${open ? ' is-on' : ''}`} aria-hidden="true" />
+    {/* Puts the page out of focus while a menu is open. A press on it closes the menu. */}
+    <div className={`tt-nav-dim${open || menuOpen ? ' is-on' : ''}`} aria-hidden="true" />
     </>
   )
 }
