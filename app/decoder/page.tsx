@@ -218,7 +218,7 @@ export default function DecoderPage() {
 
           <div style={{ position: "relative", maxWidth: 660, margin: "0 auto", padding: "56px 5% 64px", width: "100%", textAlign: "center" }}>
             <span className="eyebrow">🇦🇺 Free · Instant · Australian Curriculum</span>
-            <h1 style={{ fontFamily: "var(--font-display)", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: "clamp(34px,5.5vw,60px)", color: "var(--paper)", lineHeight: 1.06, marginBottom: 16 }}>
+            <h1 style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.025em", fontWeight: 700, fontSize: "clamp(34px,5.5vw,60px)", color: "var(--paper)", lineHeight: 1.06, marginBottom: 16 }}>
               Decode Your Child&apos;s<br />Report Card
             </h1>
             <p style={{ fontSize: 18, color: "rgba(250,246,238,0.65)", lineHeight: 1.65, marginBottom: 36, maxWidth: 500, marginLeft: "auto", marginRight: "auto" }}>
@@ -361,7 +361,7 @@ export default function DecoderPage() {
           <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(rgba(243,190,67,0.06) 1px,transparent 1px)", backgroundSize: "32px 32px", pointerEvents: "none" }} />
           <div style={{ position: "relative", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(243,190,67,0.2)", borderRadius: 12, padding: "3rem 2.5rem", textAlign: "center", maxWidth: 400, width: "100%", boxShadow: "var(--shadow-modal)" }}>
             <div style={{ width: 52, height: 52, border: "3px solid rgba(243,190,67,0.2)", borderTopColor: "var(--gold)", borderRadius: "50%", animation: "dec-spin 1s linear infinite", margin: "0 auto 1.75rem" }} />
-            <h2 style={{ fontFamily: "var(--font-display)", textTransform: "uppercase", letterSpacing: "0.06em", fontSize: 22, color: "var(--paper)", marginBottom: 8 }}>Decoding the Report</h2>
+            <h2 style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.025em", fontWeight: 700, fontSize: 22, color: "var(--paper)", marginBottom: 8 }}>Decoding the Report</h2>
             <p style={{ fontSize: 14, color: "rgba(250,246,238,0.5)", marginBottom: "1.75rem" }}>Our AI is reading every word carefully</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 10, textAlign: "left" }}>
               {[inputMode === "upload" ? "Reading the report card file" : "Reading teacher comments","Matching to Australian Curriculum","Identifying learning gaps","Building your action plan"].map((label, i) => {
@@ -390,7 +390,7 @@ export default function DecoderPage() {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
                 <div>
                   <span className="eyebrow">Report Decoded ✓</span>
-                  <h1 style={{ fontFamily: "var(--font-display)", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: "clamp(22px,3.5vw,34px)", color: "var(--navy)", lineHeight: 1.1, marginBottom: 4 }}>
+                  <h1 style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.025em", fontWeight: 700, fontSize: "clamp(22px,3.5vw,34px)", color: "var(--navy)", lineHeight: 1.1, marginBottom: 4 }}>
                     {input.name}&apos;s Report Analysis
                   </h1>
                   {[input.year, input.subj, input.state].filter(Boolean).length > 0 && (
@@ -400,7 +400,7 @@ export default function DecoderPage() {
                   )}
                 </div>
                 <div style={{ background: "var(--navy)", borderRadius: 10, padding: "14px 22px", textAlign: "center", flexShrink: 0 }}>
-                  <span style={{ fontFamily: "var(--font-display)", fontSize: 48, color: "var(--gold)", display: "block", lineHeight: 1, letterSpacing: "0.02em" }}>{result.overallScore ?? 70}</span>
+                  <span style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.025em", fontWeight: 700, fontSize: 48, color: "var(--gold)", display: "block", lineHeight: 1 }}>{result.overallScore ?? 70}</span>
                   <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(250,246,238,0.4)", display: "block", marginTop: 4 }}>Overall Score</span>
                 </div>
               </div>
@@ -512,7 +512,7 @@ export default function DecoderPage() {
                     <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(rgba(243,190,67,0.06) 1px,transparent 1px)", backgroundSize: "28px 28px" }} />
                     <div style={{ position: "relative" }}>
                       <span className="eyebrow">Next Step</span>
-                      <h3 style={{ fontFamily: "var(--font-display)", textTransform: "uppercase", letterSpacing: "0.04em", fontSize: 24, color: "var(--paper)", marginBottom: 10 }}>Want Us to Walk You Through This?</h3>
+                      <h3 style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.025em", fontWeight: 700, fontSize: 24, color: "var(--paper)", marginBottom: 10 }}>Want Us to Walk You Through This?</h3>
                       <p style={{ fontSize: 15, color: "rgba(250,246,238,0.6)", lineHeight: 1.65, maxWidth: 440, margin: "0 auto 24px" }}>
                         A Titanium Tutoring specialist will call you for free to explain how to action this plan — and whether tutoring is the right move.
                       </p>
@@ -531,7 +531,7 @@ export default function DecoderPage() {
             <div className="dec-hello" style={{ position: "sticky", top: "calc(var(--nav-h) + 24px)" }}>
               {!unlocked ? (
                 <div style={{ background: "white", borderRadius: 14, padding: "40px 32px", boxShadow: "0 24px 72px rgba(0,0,0,0.13)", border: "1px solid rgba(0,0,0,0.06)" }}>
-                  <h2 style={{ fontSize: 46, fontWeight: 300, marginBottom: 10, textAlign: "center", color: "#111", fontFamily: "var(--font-serif, Georgia, serif)", letterSpacing: "-0.01em" }}>Hello!</h2>
+                  <h2 style={{ fontSize: 46, fontWeight: 700, marginBottom: 10, textAlign: "center", color: "#111", fontFamily: "var(--font-display)", letterSpacing: "-0.01em" }}>Hello!</h2>
                   <p style={{ textAlign: "center", color: "#888", lineHeight: 1.7, marginBottom: 24, fontSize: 14 }}>
                     Please tell us who you are to receive your FREE in-depth analysis and action plan instantly.
                   </p>
@@ -569,7 +569,7 @@ export default function DecoderPage() {
               ) : (
                 <div style={{ background: "white", borderRadius: 14, padding: "40px 32px", boxShadow: "0 24px 72px rgba(0,0,0,0.13)", border: "1px solid rgba(0,0,0,0.06)", textAlign: "center" }}>
                   <div style={{ fontSize: 52, marginBottom: 16 }}>🎉</div>
-                  <h2 style={{ fontSize: 22, fontWeight: 700, color: "var(--navy)", marginBottom: 10, fontFamily: "var(--font-display)", textTransform: "uppercase", letterSpacing: "0.04em" }}>Plan Unlocked!</h2>
+                  <h2 style={{ fontSize: 22, fontWeight: 700, color: "var(--navy)", marginBottom: 10, fontFamily: "var(--font-display)", letterSpacing: "-0.025em" }}>Plan Unlocked!</h2>
                   <p style={{ fontSize: 14, color: "#888", lineHeight: 1.7, marginBottom: 24 }}>
                     The full analysis is now showing on the left. We&apos;ll be in touch at <strong style={{ color: "#555" }}>{lead.email}</strong>.
                   </p>
@@ -602,7 +602,7 @@ export default function DecoderPage() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))", gap: 16, marginBottom: "1.5rem" }}>
                 {[{ n: leads.length, l: "Total Leads" }, { n: leads.filter(l => new Date(l.submittedAt).toDateString() === new Date().toDateString()).length, l: "Today" }, { n: leads.filter(l => l.topGapSeverity === "high").length, l: "Hot (High-Need)" }, { n: leads.length ? Math.round(leads.reduce((a, l) => a + (l.overallScore || 0), 0) / leads.length) : 0, l: "Avg Child Score" }].map(s => (
                   <div key={s.l} style={{ background: "var(--white)", border: "1px solid var(--rule)", borderRadius: 8, padding: "20px 22px", boxShadow: "var(--shadow-card)" }}>
-                    <span style={{ fontFamily: "var(--font-display)", fontSize: 36, color: "var(--navy)", display: "block", lineHeight: 1 }}>{s.n}</span>
+                    <span style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.025em", fontWeight: 700, fontSize: 36, color: "var(--navy)", display: "block", lineHeight: 1 }}>{s.n}</span>
                     <span style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink-3)", display: "block", marginTop: 6 }}>{s.l}</span>
                   </div>
                 ))}
@@ -628,7 +628,7 @@ export default function DecoderPage() {
                         </div>
                         <div><div style={{ fontWeight: 600, color: "var(--ink)" }}>{l.childName}</div><div style={{ fontSize: 12, color: "var(--ink-3)" }}>{l.childYear}</div></div>
                         <div style={{ fontSize: 13, color: "var(--ink-2)" }}>{l.topGap || "—"}</div>
-                        <div style={{ fontFamily: "var(--font-display)", fontSize: 20, color: "var(--navy)" }}>{l.overallScore || "—"}</div>
+                        <div style={{ fontFamily: "var(--font-display)", letterSpacing: "-0.025em", fontWeight: 700, fontSize: 20, color: "var(--navy)" }}>{l.overallScore || "—"}</div>
                         <div style={{ fontSize: 12, color: "var(--ink-3)" }}>{l.submittedAtDisplay}</div>
                       </div>
                     ))}

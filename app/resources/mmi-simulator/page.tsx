@@ -403,7 +403,7 @@ export default function Page() {
 const css = `
 .ttm{
   --gold:#F3BE43; --ink:#EEF1FA; --muted:#9AA4CE;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-instrument), system-ui, sans-serif;
   color:var(--ink);
   background:
     radial-gradient(1100px 560px at 12% -12%, rgba(243,190,67,0.10), transparent 60%),
@@ -431,7 +431,7 @@ const css = `
 
 /* INTRO */
 .ttm-intro{text-align:center; padding:8px 4px;}
-.ttm-title{font-size:40px; line-height:1.02; margin:0 0 14px; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif; font-weight:800; letter-spacing:-1px;}
+.ttm-title{font-size:40px; line-height:1.02; margin:0 0 14px; font-family:inherit; font-weight:700; letter-spacing:-1px;}
 .ttm-lead{color:#CBD2EE; font-size:16px; line-height:1.55; max-width:540px; margin:0 auto 20px;}
 .ttm-lead em{color:var(--gold); font-style:normal;}
 .ttm-howbox{text-align:left; background:rgba(255,255,255,0.045); border:1px solid rgba(255,255,255,0.09); border-radius:12px; padding:14px 16px; max-width:540px; margin:0 auto 22px;}
@@ -463,7 +463,7 @@ const css = `
 .ttm-clock{margin-bottom:20px;}
 .ttm-clock-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px;}
 .ttm-clock-label{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700;}
-.ttm-clock-num{font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif;}
+.ttm-clock-num{font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; font-family:inherit;}
 .ttm-clock-track{height:8px; border-radius:5px; background:rgba(255,255,255,0.10); overflow:hidden;}
 .ttm-clock-fill{height:100%; border-radius:5px; transition:width .1s linear;}
 

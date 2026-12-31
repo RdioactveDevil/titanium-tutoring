@@ -409,7 +409,7 @@ export default function Page() {
 const css = `
 .ttg{
   --gold:#F3BE43; --ink:#EEF1FA; --muted:#9AA4CE;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-instrument), system-ui, sans-serif;
   color:var(--ink);
   background:
     radial-gradient(1100px 560px at 85% -12%, rgba(243,190,67,0.10), transparent 60%),
@@ -435,7 +435,7 @@ const css = `
 
 /* INTRO */
 .ttg-intro{text-align:center; padding:12px 4px 8px;}
-.ttg-title{font-size:40px; line-height:1.02; margin:0 0 14px; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif; font-weight:800; letter-spacing:-1px;}
+.ttg-title{font-size:40px; line-height:1.02; margin:0 0 14px; font-family:inherit; font-weight:700; letter-spacing:-1px;}
 .ttg-lead{color:#CBD2EE; font-size:16px; line-height:1.55; max-width:520px; margin:0 auto 24px;}
 .ttg-lead em{color:var(--gold); font-style:normal;}
 .ttg-facts{display:flex; flex-wrap:wrap; justify-content:center; gap:10px 14px; margin-bottom:26px;}
@@ -452,7 +452,7 @@ const css = `
 .ttg-q-name{font-size:12px; color:var(--muted); margin-left:auto;}
 
 .ttg-timer{display:flex; align-items:center; gap:12px; margin-bottom:20px;}
-.ttg-timer-num{font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif; min-width:52px;}
+.ttg-timer-num{font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; font-family:inherit; min-width:52px;}
 .ttg-timer-s{font-size:13px; color:var(--muted); font-weight:600; margin-left:1px;}
 .ttg-timer-track{flex:1; height:8px; border-radius:5px; background:rgba(255,255,255,0.10); overflow:hidden;}
 .ttg-timer-fill{height:100%; border-radius:5px; transition:width .1s linear;}
@@ -493,7 +493,7 @@ const css = `
 .ttg-reality p{font-size:14px; line-height:1.55; margin:6px 0 0; color:#D7DcF2;}
 
 /* SUMMARY */
-.ttg-sum-title{font-size:26px; line-height:1.2; margin:4px 0 12px; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif; font-weight:800;}
+.ttg-sum-title{font-size:26px; line-height:1.2; margin:4px 0 12px; font-family:inherit; font-weight:800;}
 .ttg-hl{color:var(--gold);}
 .ttg-sum-lead{font-size:15px; line-height:1.6; color:#CBD2EE; margin:0 0 22px;}
 .ttg-table{border:1px solid rgba(255,255,255,0.09); border-radius:12px; overflow:hidden; margin-bottom:22px;}

@@ -222,7 +222,7 @@ export const highSchool: Program = {
     },
   },
   results: {
-    heading: 'What our Year 12s finished with',
+    heading: 'What our Year 12s finished with',
     items: [
       { result: '99.10', name: 'Priya S.' },
       { result: '98.55', name: 'Alex F.' },

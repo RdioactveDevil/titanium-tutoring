@@ -659,7 +659,7 @@ export default function Page() {
 const css = `
 .tt-decoder{
   --gold:#F3BE43; --ink:#EEF1FA; --muted:#9AA4CE;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-instrument), system-ui, sans-serif;
   color:var(--ink);
   background:
     radial-gradient(1200px 600px at 15% -10%, rgba(243,190,67,0.10), transparent 60%),
@@ -674,7 +674,7 @@ const css = `
 .tt-wordmark{font-weight:800; letter-spacing:2.5px; font-size:13px; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif;}
 .tt-eyebrow{color:var(--muted); font-size:11px; letter-spacing:1.5px; text-transform:uppercase;}
 .tt-title-wrap{margin-bottom:18px; max-width:660px;}
-.tt-title{font-size:33px; line-height:1.05; margin:0 0 10px; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif; font-weight:800; letter-spacing:-0.5px;}
+.tt-title{font-size:33px; line-height:1.05; margin:0 0 10px; font-family:inherit; font-weight:800; letter-spacing:-0.5px;}
 .tt-sub{color:var(--muted); font-size:15px; line-height:1.5; margin:0;}
 .tt-sub em{color:var(--gold); font-style:normal;}
 
@@ -691,7 +691,7 @@ const css = `
 
 .tt-glance{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:10px;}
 .tt-glance-main{display:flex; flex-direction:column;}
-.tt-glance-name{font-size:18px; font-weight:800; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif;}
+.tt-glance-name{font-size:18px; font-weight:800; font-family:inherit;}
 .tt-glance-course{font-size:12.5px; color:var(--muted);}
 .tt-glance-facts{display:flex; gap:18px; flex-wrap:wrap;}
 .tt-fact{display:flex; flex-direction:column; align-items:flex-start;}
@@ -710,7 +710,7 @@ const css = `
 .tt-field.is-disabled{opacity:.45;}
 .tt-field-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
 .tt-field label{font-size:14px; font-weight:600;}
-.tt-val{font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif;}
+.tt-val{font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; font-family:inherit;}
 .tt-scale{display:flex; justify-content:space-between; margin-top:6px; font-size:10.5px; color:var(--muted);}
 .tt-microtip{font-size:11.5px; color:var(--muted); margin:8px 0 0; line-height:1.4;}
 
@@ -741,7 +741,7 @@ const css = `
 
 .tt-bar{position:relative; display:flex; height:44px; border-radius:10px; overflow:hidden; background:rgba(255,255,255,0.08); margin:6px 0 12px;}
 .tt-bar-seg{height:100%; transition:width .35s cubic-bezier(.4,0,.2,1);}
-.tt-bar-num{position:absolute; right:12px; top:50%; transform:translateY(-50%); font-weight:800; font-size:22px; font-variant-numeric:tabular-nums; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif; text-shadow:0 1px 6px rgba(0,0,0,.5);}
+.tt-bar-num{position:absolute; right:12px; top:50%; transform:translateY(-50%); font-weight:800; font-size:22px; font-variant-numeric:tabular-nums; font-family:inherit; text-shadow:0 1px 6px rgba(0,0,0,.5);}
 .tt-bar-num span{font-size:12px; color:var(--muted); font-weight:600;}
 .tt-legend{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:12px;}
 .tt-leg{display:flex; align-items:center; gap:6px; font-size:12px;}
@@ -797,7 +797,7 @@ const css = `
 .tt-crow-name{font-size:14px; font-weight:700;}
 .tt-crow-meta{font-size:10.5px; color:var(--muted);}
 .tt-crow-bar{flex:1; display:flex; height:20px; border-radius:6px; overflow:hidden; background:rgba(255,255,255,0.07); min-width:60px;}
-.tt-crow-score{font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; width:30px; text-align:right; flex:none; font-family:"Sifonn Pro","Arial Black",system-ui,sans-serif;}
+.tt-crow-score{font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; width:30px; text-align:right; flex:none; font-family:inherit;}
 .tt-crow-status{font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:6px; flex:none; width:96px; text-align:center;}
 .tt-status--likely{background:rgba(243,190,67,0.16); color:var(--gold);}
 .tt-status--borderline{background:rgba(231,178,74,0.14); color:#E7B24A;}
