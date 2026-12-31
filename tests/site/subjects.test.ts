@@ -31,6 +31,9 @@ describe.each(subjects.map((s) => [s.path, s] as const))("%s", (_, s) => {
     if (s.path.includes("/sace-")) expect(text).not.toMatch(/VCE|VCAA|\bSACs?\b|study score|Melbourne/);
     else expect(text).not.toMatch(/SACE|\bSATs?\b|Adelaide/);
   });
+  it("keeps the founder's Methods story on the Methods pages", () => {
+    expect(Boolean(s.founder)).toBe(s.path.endsWith("-methods"));
+  });
   it("has photos that exist and no unfilled placeholders", () => {
     expect(existsSync(`public${s.photo.src}`)).toBe(true);
     expect(JSON.stringify(s)).not.toMatch(/\[[A-Z]{3,}|<br|&#/);

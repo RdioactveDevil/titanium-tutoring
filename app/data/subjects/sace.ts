@@ -36,15 +36,6 @@ const scienceFeatures: Group[] = [
   forTheExam(everySat.items[1]),
 ]
 
-/** The founder's story, cut down for the subjects it is not about. */
-const shortLetter: Subject['founder'] = {
-  ...vceMethods.founder,
-  after: [
-    'The very next year, I topped my cohort in Methods. The friends I used to ask for help were now asking me.',
-    'That’s why I teach. Nobody should feel that helpless in any subject. You only need to ask.',
-  ],
-}
-
 const scienceScore: Subject['score'] = {
   heading: 'Three results make your grade',
   parts: [
@@ -55,7 +46,7 @@ const scienceScore: Subject['score'] = {
 }
 
 const scienceQuote: Subject['quote'] = {
-  headline: 'My weakest links.',
+  headline: 'A massive difference.',
   text: 'Physics and Chemistry were my weakest links. Titanium matched me with a tutor who specialised in both and the targeted attention made a massive difference.',
   name: 'Rohan P., student',
   result: 'ATAR 95.00',
@@ -72,7 +63,7 @@ type Own = Pick<Subject, 'path' | 'name' | 'breadcrumb' | 'teaches' | 'promise' 
   help?: string
 }
 
-const sace = ({ subject, features, founder = shortLetter, faq, worst = 'SAT', note, help = 'practice SATs and full exam preparation', ...own }: Own): Subject => ({
+const sace = ({ subject, features, founder, faq, worst = 'SAT', note, help = 'practice SATs and full exam preparation', ...own }: Own): Subject => ({
   ...own,
   meta: {
     title: `${own.breadcrumb} Tutoring Adelaide | Titanium Tutoring`,

@@ -116,6 +116,8 @@
   & .sj-quote .sj-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px 60px;align-items:center}
   & .sj-quote h2{margin:0;color:var(--blue);font-size:clamp(50px,8vw,104px);line-height:.95;letter-spacing:-.055em;text-align:left}
   & blockquote{font-size:clamp(21px,1.9vw,26px);font-weight:600;line-height:1.38;letter-spacing:-.01em}
+  & .sj-quote-big{padding-bottom:clamp(72px,9vw,120px);background:var(--yellow)}
+  & .sj-quote-big h2,& .sj-quote-big figcaption{color:var(--ink)}
   & figcaption{margin-top:18px;color:var(--soft);font-size:17px}
   & .sj-faq .sj-in>div{max-width:800px;margin-inline:auto;border-bottom:1px solid var(--line)}
   & details{padding:22px 0;border-top:1px solid var(--line)}

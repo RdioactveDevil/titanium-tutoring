@@ -47,6 +47,18 @@ function structuredData(s: Subject) {
 }
 
 export default function SubjectPage({ subject: s }: { subject: Subject }) {
+  const review = (
+    <section className={s.founder ? 'sj-quote' : 'sj-quote sj-quote-big'} id="reviews">
+      <div className="sj-in">
+        <h2>{s.quote.headline}</h2>
+        <figure>
+          <blockquote>{s.quote.text}</blockquote>
+          <figcaption><b>{s.quote.name}</b>, {s.quote.result}</figcaption>
+        </figure>
+      </div>
+    </section>
+  )
+
   return (
     <main className={`sj ${hand.variable}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(s)) }} />
@@ -98,24 +110,26 @@ export default function SubjectPage({ subject: s }: { subject: Subject }) {
         </div>
       </section>
 
-      <section className="sj-founder" id="founder">
-        <div className="sj-in">
-          <div className="sj-letter">
-            <figure>
-              <Image src="/medmaxxers/founder.webp" alt="Dr Adhyayan Verma, smiling, with a stethoscope around his neck" width={408} height={682} unoptimized />
-              <figcaption>{s.founder.caption}</figcaption>
-            </figure>
-            <h2>{s.founder.heading}</h2>
-            <p className="sj-opening">{s.founder.opening}</p>
-            {s.founder.before.map((p) => <p key={p}>{p}</p>)}
-            <p className="sj-said">{s.founder.said}</p>
-            {s.founder.after.map((p) => <p key={p}>{p}</p>)}
-            <p className="sj-end">{s.founder.end}</p>
-            <p className="sj-sign">Adhyayan</p>
-            <p className="sj-who"><b>Dr Adhyayan Verma, MD</b>Founder, Titanium Tutoring</p>
+      {s.founder ? (
+        <section className="sj-founder" id="founder">
+          <div className="sj-in">
+            <div className="sj-letter">
+              <figure>
+                <Image src="/medmaxxers/founder.webp" alt="Dr Adhyayan Verma, smiling, with a stethoscope around his neck" width={408} height={682} unoptimized />
+                <figcaption>{s.founder.caption}</figcaption>
+              </figure>
+              <h2>{s.founder.heading}</h2>
+              <p className="sj-opening">{s.founder.opening}</p>
+              {s.founder.before.map((p) => <p key={p}>{p}</p>)}
+              <p className="sj-said">{s.founder.said}</p>
+              {s.founder.after.map((p) => <p key={p}>{p}</p>)}
+              <p className="sj-end">{s.founder.end}</p>
+              <p className="sj-sign">Adhyayan</p>
+              <p className="sj-who"><b>Dr Adhyayan Verma, MD</b>Founder, Titanium Tutoring</p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : review}
 
       <section id="score">
         <div className="sj-in">
@@ -142,15 +156,7 @@ export default function SubjectPage({ subject: s }: { subject: Subject }) {
         </section>
       )}
 
-      <section className="sj-quote" id="reviews">
-        <div className="sj-in">
-          <h2>{s.quote.headline}</h2>
-          <figure>
-            <blockquote>{s.quote.text}</blockquote>
-            <figcaption><b>{s.quote.name}</b>, {s.quote.result}</figcaption>
-          </figure>
-        </div>
-      </section>
+      {s.founder && review}
 
       <section className="sj-faq" id="faq">
         <div className="sj-in">
