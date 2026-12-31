@@ -76,7 +76,7 @@ export default function SubjectPage({ subject: s }: { subject: Subject }) {
           </div>
           <div className="sj-photo">
             <div>
-              <Image src={s.photo.src} alt={s.photo.alt} width={1200} height={900} sizes="(max-width: 960px) 100vw, 600px" loading="eager" fetchPriority="high" />
+              <Image src={s.photo.src} alt={s.photo.alt} width={1200} height={900} sizes="(max-width: 960px) 100vw, (max-width: 1640px) 46vw, 720px" loading="eager" fetchPriority="high" />
               {s.photo.pen && <svg viewBox="0 0 1200 900" aria-hidden="true">{s.photo.pen.map((d) => <path key={d} d={d} pathLength={1} />)}</svg>}
             </div>
             {s.photo.note && <p className="sj-note"><b>{s.photo.note[0]}</b>{s.photo.note[1]}</p>}

@@ -73,7 +73,7 @@ export default function Home() {
           </div>
         </div>
         <div className="tt-home-art">
-          <Image src={classPhoto.src} alt={classPhoto.alt} width={1320} height={990} sizes="(max-width: 960px) 100vw, 580px" style={{ objectPosition: classPhoto.position }} priority />
+          <Image src={classPhoto.src} alt={classPhoto.alt} width={1320} height={990} sizes="(max-width: 960px) 100vw, (max-width: 1640px) 46vw, 720px" style={{ objectPosition: classPhoto.position }} priority />
           <div className="tt-home-score"><b>99.95</b><span>Our top student ATAR.</span></div>
           <div className="tt-home-quote"><p>Her tutor built her confidence session by session.</p><span>Parent of Amara K.</span></div>
         </div>
@@ -97,7 +97,7 @@ export default function Home() {
 
       <section className="tt-method" id="method">
         <div className="tt-wrap">
-          <Image src="/lecture.jpg" alt="A Titanium tutor explaining an exam question at a projector screen" width={1200} height={900} sizes="(max-width: 960px) 100vw, 580px" />
+          <Image src="/lecture.jpg" alt="A Titanium tutor explaining an exam question at a projector screen" width={1200} height={900} sizes="(max-width: 960px) 100vw, (max-width: 1640px) 46vw, 720px" />
           <div>
             <h2 className="tt-h2">We teach how to think, not what to memorise</h2>
             <ol>{steps.map(([name, body]) => <li key={name}><b>{name}</b><span>{body}</span></li>)}</ol>

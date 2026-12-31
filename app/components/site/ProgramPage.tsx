@@ -66,7 +66,7 @@ function FeatureVisual({ visual }: { visual: Program['feature']['visual'] }) {
       alt={visual.alt}
       width={1320}
       height={990}
-      sizes="(max-width: 960px) 100vw, 580px"
+      sizes="(max-width: 960px) 100vw, (max-width: 1640px) 46vw, 720px"
       style={{ objectPosition: visual.position }}
     />
   )

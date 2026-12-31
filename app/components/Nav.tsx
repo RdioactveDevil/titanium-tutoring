@@ -137,13 +137,16 @@ export default function Nav() {
   const path = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
+  // The last menu shown stays in place while everything fades out
+  const [last, setLast] = useState<string | null>(null)
+  if (open && open !== last) setLast(open)
   const [scrolled, setScrolled] = useState(false)
   const header = useRef<HTMLElement>(null)
-  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const openedByHover = useRef(false)
 
   const close = () => { setMenuOpen(false); setOpen(null) }
-  const stayOpen = () => { if (leaveTimer.current) clearTimeout(leaveTimer.current) }
+  const stayOpen = () => { if (hoverTimer.current) clearTimeout(hoverTimer.current) }
 
   // Lock background scroll while the mobile menu is open so the menu itself
   // scrolls when it is taller than the screen.
@@ -194,11 +197,15 @@ export default function Nav() {
   const hover = (id: string) => (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse' || !isWide()) return
     stayOpen()
-    if (open !== id) openedByHover.current = true
-    setOpen(id)
+    if (open === id) return
+    const show = () => { openedByHover.current = true; setOpen(id) }
+    // A short wait, so a mouse just passing over the bar does not flash the menu
+    if (open) show()
+    else hoverTimer.current = setTimeout(show, 90)
   }
 
   const press = (id: string) => () => {
+    stayOpen()
     // A mouse has already opened the menu by hovering, so its click keeps it open.
     if (open === id && openedByHover.current) { openedByHover.current = false; return }
     openedByHover.current = false
@@ -208,7 +215,7 @@ export default function Nav() {
   const leave = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse' || !isWide()) return
     stayOpen()
-    leaveTimer.current = setTimeout(() => setOpen(null), 160)
+    hoverTimer.current = setTimeout(() => setOpen(null), 220)
   }
 
   const isActive = (m: Menu) => m.section.some((s) => path === s || path.startsWith(`${s}/`))
@@ -244,7 +251,7 @@ export default function Nav() {
                 >
                   {m.label}
                 </button>
-                <div id={`menu-${m.id}`} className="tt-nav-panel" hidden={open !== m.id}>
+                <div id={`menu-${m.id}`} className={`tt-nav-panel${last === m.id ? ' is-last' : ''}`} hidden={open !== m.id}>
                   <div className="tt-nav-sheet">
                     {m.columns.map((c) => (
                       <div key={c.title} className="tt-nav-col">
