@@ -1,13 +1,13 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+
+const title = 'SACE Mathematical Methods Investigation Guide'
+const description = 'What each section of the Stage 2 Mathematical Methods investigation needs, which topics work, how long it can be, and how to reach an A.'
 
 export const metadata: Metadata = {
-  title: { absolute: 'SACE Mathematical Methods Investigation Task Guide | Titanium Tutoring Adelaide' },
-  description: 'The complete guide to the SACE Stage 2 Mathematical Methods investigation folio task — report structure, topic choice, mathematical reasoning, and how to score Performance Standard A.',
+  title: { absolute: `${title} | Titanium Tutoring` },
+  description,
   alternates: { canonical: '/resources/sace-investigation-guide' },
-  openGraph: {
-    title: 'SACE Mathematical Methods Investigation Task Guide | Titanium Tutoring',
-    description: 'Complete guide to the SACE Stage 2 Methods investigation folio — structure, reasoning, generalisation, and Performance Standard A criteria explained in full.',
-  },
+  openGraph: { title, description },
 }
 
 export default function SaceInvestigationGuideLayout({ children }: { children: React.ReactNode }) {

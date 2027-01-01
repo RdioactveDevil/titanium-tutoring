@@ -1,13 +1,13 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+
+const title = 'Free Study Tools, Guides and Downloads'
+const description = 'Free tools and guides for school and medicine: a report card decoder, UCAT and interview practice, a medicine guide, and SACE subject breakdowns.'
 
 export const metadata: Metadata = {
-  title: { absolute: 'SACE Study Resources & Guides for South Australian Students | Titanium Tutoring' },
-  description: 'Free SACE study guides and resources for South Australian students — investigation task guides, performance standards explained, subject selection advice, and pathway planning for Adelaide students.',
+  title: { absolute: `${title} | Titanium Tutoring` },
+  description,
   alternates: { canonical: '/resources' },
-  openGraph: {
-    title: 'SACE Study Resources & Guides | Titanium Tutoring Adelaide',
-    description: 'Free SACE study guides and resources for South Australian students — investigation task guides, performance standards explained, and subject selection advice.',
-  },
+  openGraph: { title, description },
 }
 
 export default function ResourcesLayout({ children }: { children: React.ReactNode }) {

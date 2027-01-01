@@ -1,13 +1,13 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+
+const title = 'Blog: VCE, SACE, UCAT and NAPLAN Advice'
+const description = 'Straight advice on VCE, SACE, UCAT, NAPLAN and selective entry from the Titanium Tutoring team in Adelaide and Melbourne.'
 
 export const metadata: Metadata = {
-  title: { absolute: 'Blog | VCE, SACE, UCAT & NAPLAN Tips | Titanium Tutoring' },
-  description: 'Expert study tips, exam strategies, and subject guides for VCE, SACE, UCAT, NAPLAN, and selective entry — from the Titanium Tutoring team in Adelaide and Melbourne.',
+  title: { absolute: `${title} | Titanium Tutoring` },
+  description,
   alternates: { canonical: '/blog' },
-  openGraph: {
-    title: 'Blog | VCE, SACE, UCAT & NAPLAN Tips | Titanium Tutoring',
-    description: 'Expert study tips, exam strategies, and subject guides for VCE, SACE, UCAT, NAPLAN, and selective entry — from the Titanium Tutoring team in Adelaide and Melbourne.',
-  },
+  openGraph: { title, description },
 }
 
 export default function BlogLayout({ children }: { children: React.ReactNode }) {

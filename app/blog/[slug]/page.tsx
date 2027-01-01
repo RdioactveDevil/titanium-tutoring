@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { posts, getPost } from '@/app/data/posts'
-import Breadcrumb from '@/app/components/Breadcrumb'
+import { ClosingCall } from '@/app/components/site/Sections'
 
 export function generateStaticParams() {
   return posts.map(p => ({ slug: p.slug }))
@@ -61,77 +61,52 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     ],
   }
 
+  const ids = post.sections.map((_, i) => `part-${i + 1}`)
+  const sameTopic = posts.filter((p) => p.cat === post.cat && p.slug !== post.slug)
+  const more = [...sameTopic, ...posts.filter((p) => p.cat !== post.cat)].slice(0, 3)
+
   return (
-    <>
+    <main className="tt">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-      <div className="page-hero">
-        <div className="page-hero-inner">
-          <Breadcrumb items={[
-            { label: 'Home', href: '/' },
-            { label: 'Blog', href: '/blog' },
-            { label: post.cat },
-          ]} />
-          <span className="eyebrow">{post.cat}</span>
-          <h1 className="section-title" style={{ maxWidth: 760 }}>{post.title}</h1>
-          <p style={{ color: 'var(--gold)', fontSize: 14, marginTop: 12 }}>
-            {formatDate(post.date)} &nbsp;·&nbsp; {post.readMins} min read
-          </p>
-        </div>
+      <header className="tt-wrap tt-post-head">
+        <Link href="/blog" className="tt-back">All articles</Link>
+        <h1>{post.title}</h1>
+        <p className="tt-lead">{post.excerpt}</p>
+        <div className="tt-post-meta"><span>{post.cat}</span><time dateTime={post.date}>{formatDate(post.date)}</time><span>{post.readMins} min read</span></div>
+      </header>
+
+      <div className="tt-wrap tt-post-body">
+        <article>
+          {post.sections.map((s, i) => (
+            <section key={s.heading} id={ids[i]}>
+              <h2>{s.heading}</h2>
+              <p>{s.body}</p>
+              {s.list && <ul>{s.list.map((item) => <li key={item}>{item}</li>)}</ul>}
+            </section>
+          ))}
+        </article>
+        <nav className="tt-post-side" aria-label="In this article">
+          <b>In this article</b>
+          {post.sections.map((s, i) => <a key={s.heading} href={`#${ids[i]}`}>{s.heading}</a>)}
+        </nav>
       </div>
 
-      <section style={{ padding: '60px 0 80px' }}>
-        <div style={{ maxWidth: 720, margin: '0 auto', padding: '0 24px' }}>
-          <p className="lead" style={{ marginBottom: 48 }}>{post.excerpt}</p>
-
-          {post.sections.map((sec, i) => (
-            <div key={i} style={{ marginBottom: 44 }}>
-              <h2 style={{ fontSize: 'clamp(17px,1.8vw,21px)', fontWeight: 700, color: 'var(--navy)', marginBottom: 14, lineHeight: 1.35 }}>
-                {sec.heading}
-              </h2>
-              <p style={{ fontSize: 15, lineHeight: 1.8, color: 'var(--ink-2)', marginBottom: sec.list ? 16 : 0 }}>
-                {sec.body}
-              </p>
-              {sec.list && (
-                <ul style={{ paddingLeft: 0, listStyle: 'none', margin: 0 }}>
-                  {sec.list.map((item, j) => (
-                    <li key={j} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 10, fontSize: 15, color: 'var(--ink-2)', lineHeight: 1.7 }}>
-                      <span style={{ color: 'var(--gold)', fontWeight: 700, flexShrink: 0, marginTop: 2 }}>✓</span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-
-          {post.relatedPrograms.length > 0 && (
-            <div style={{ borderTop: '2px solid var(--border)', paddingTop: 40, marginTop: 56 }}>
-              <p style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: 20 }}>Related Programs</p>
-              <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', marginBottom: 40 }}>
-                {post.relatedPrograms.map(p => (
-                  <Link key={p.href} href={p.href} className="blog-related-card">
-                    <span className="blog-related-eyebrow">{p.eyebrow}</span>
-                    <span className="blog-related-label">{p.label}</span>
-                    <span className="blog-related-desc">{p.desc}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div style={{ borderTop: '2px solid var(--border)', paddingTop: 40, marginTop: 0 }}>
-            <p style={{ fontSize: 15, color: 'var(--ink-2)', marginBottom: 20 }}>
-              Want help applying these strategies to your own study? Book a free consultation with the Titanium Tutoring team.
-            </p>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              <Link href="/contact" className="btn-gold">Book a Free Consultation</Link>
-              <Link href="/blog" className="btn-navy-sm" style={{ alignSelf: 'center' }}>← Back to Blog</Link>
-            </div>
+      <section className="tt-more">
+        <div className="tt-wrap">
+          <h2 className="tt-h2">Keep reading</h2>
+          <div className="tt-related">
+            {more.map((p) => <Link key={p.slug} href={`/blog/${p.slug}`}><b>{p.title}</b><span>{p.readMins} min read</span></Link>)}
           </div>
         </div>
       </section>
-    </>
+
+      <nav className="tt-wrap tt-related" aria-label="Related programs">
+        {post.relatedPrograms.map((r) => <Link key={r.href} href={r.href}><b>{r.label}</b><span>{r.desc}</span></Link>)}
+      </nav>
+
+      <ClosingCall heading="Want help with this?" body="Tell us the year level and the goal. We will tell you where we would start." />
+    </main>
   )
 }

@@ -60,6 +60,9 @@ export default function PrivacyPolicy() {
               <strong>Formspree</strong> — our online contact form is processed by Formspree (formspree.io), a US-based form handling service. Submissions are transmitted securely and stored on Formspree&apos;s servers. Formspree&apos;s privacy policy is available at <a href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener noreferrer">formspree.io/legal/privacy-policy</a>.
             </li>
             <li>
+              <strong>Anthropic</strong>: if you use our Report Card Decoder, the report you share, your child&apos;s first name and their year level are sent to Anthropic (anthropic.com), a US-based AI company, whose Claude service analyses the report. We do not store the report ourselves. Anthropic&apos;s privacy policy is available at <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">anthropic.com/legal/privacy</a>.
+            </li>
+            <li>
               <strong>Google Analytics</strong> — if you consent to analytics cookies, we use Google Analytics 4 to collect anonymous, aggregate data about how visitors use our website (pages visited, session duration, general location by country). Google Analytics does not receive your name or contact details. Google&apos;s privacy policy is available at <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>.
             </li>
           </ul>

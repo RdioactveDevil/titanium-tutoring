@@ -1,13 +1,13 @@
-import { Metadata } from 'next'
+import type { Metadata } from 'next'
+
+const title = 'UCAT Gauntlet: Six Questions on the Real UCAT Clock'
+const description = 'Six original UCAT-style questions at the real time per question. See how the speed feels before you decide how to prepare. Free, no sign-up.'
 
 export const metadata: Metadata = {
-  title: { absolute: 'The UCAT Gauntlet — Feel the Real UCAT Clock | Titanium Tutoring' },
-  description: 'A free, timed taste of the UCAT. Six original UCAT-style questions on the real per-question clock, then the reality of what the test demands — and how to actually prepare. Built by Titanium Tutoring.',
+  title: { absolute: `${title} | Titanium Tutoring` },
+  description,
   alternates: { canonical: '/resources/ucat-gauntlet' },
-  openGraph: {
-    title: 'The UCAT Gauntlet | Titanium Tutoring',
-    description: 'Six original UCAT-style questions on the real clock. Feel the speed the test demands before you decide how to prepare.',
-  },
+  openGraph: { title, description },
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {

@@ -1,0 +1,67 @@
+export const sections = [
+  {
+    key: 'Introduction',
+    title: 'Introduction & Research Question',
+    desc: 'The introduction sets the standard for everything that follows. Its job is to establish a precise, answerable research question with clearly defined variables, and to signal to the marker that the investigation is mathematically purposeful, not exploratory in a vague sense.',
+    points: [
+      'State your research question as a specific mathematical question, such as "How does changing k affect the area?", not a topic heading',
+      'Define every variable algebraically before using it. Do not assume the reader shares your notation',
+      'State the scope explicitly: what values are you investigating, and why those values',
+      'Justify the mathematical approach: why is this topic amenable to mathematical investigation?',
+      'A strong introduction is one paragraph: research question, variable definitions, scope, method overview',
+      'Common mistake: writing "I will investigate functions". This is a topic, not a question',
+    ],
+  },
+  {
+    key: 'Development',
+    title: 'Mathematical Development',
+    desc: 'This is the body of the investigation, the section where marks are won or lost. Performance Standard A requires mathematical development that is systematic and rigorous: each step justified, each result explained, and a clear thread of reasoning from the opening question to the emerging pattern.',
+    points: [
+      'Work through specific cases first: calculate, tabulate, and graph before generalising',
+      'Show all working: intermediate steps, not just results',
+      'Explain each step: "therefore", "substituting x = 2 gives", "this result implies". Your reasoning must be explicit',
+      'Use algebra, graphs and numbers together to build the argument',
+      'Include well-labelled graphs with axes, scales, and titles: graphs are evidence, not decoration',
+      'Each paragraph should advance the investigation. Do not restate what you have already shown',
+    ],
+  },
+  {
+    key: 'Generalisation',
+    title: 'Generalisation & Conjecture',
+    desc: 'The generalisation is where the investigation demonstrates mathematical thinking beyond computation. After establishing a pattern through specific cases, the student must state a general result: a formula, relationship, or principle that holds for all cases in the investigation’s scope.',
+    points: [
+      'State your generalisation as a precise mathematical claim: use algebraic notation, not English description alone',
+      'Explain how the pattern in your specific cases led you to the generalisation',
+      'If you derived the generalisation algebraically, show the derivation in full',
+      'If the generalisation is a conjecture (observed but not proved), label it as such',
+      'Identify any conditions or restrictions on the generalisation. When does it hold?',
+      'Common mistake: stating "I notice a pattern" without specifying what the pattern is mathematically',
+    ],
+  },
+  {
+    key: 'Verification',
+    title: 'Verification',
+    desc: 'Verification demonstrates that the generalisation holds beyond the cases used to derive it. This section is frequently omitted or done superficially, which costs marks. A strong verification section uses genuinely independent cases and explicitly confirms that the generalisation is satisfied.',
+    points: [
+      'Choose cases that were NOT used in the development section: new values, not re-tested ones',
+      'Apply the generalisation to each verification case and show the calculation explicitly',
+      'Confirm that the verification result matches what the generalisation predicts',
+      'If a verification case fails, investigate why. This often reveals a constraint that strengthens the investigation',
+      'Graphical verification can supplement but should not replace algebraic verification',
+      'One or two well-chosen verification cases are enough. Quantity does not substitute for clarity',
+    ],
+  },
+  {
+    key: 'Conclusion',
+    title: 'Conclusion & Reflection',
+    desc: 'The conclusion directly answers the research question using the generalisation and verification results. It also reflects on the limitations of the investigation and identifies genuine extensions, demonstrating mathematical maturity beyond the scope of the task.',
+    points: [
+      'Open the conclusion by directly answering the research question you stated in the introduction',
+      'Reference your generalisation explicitly: the conclusion should follow from it, not restate the whole investigation',
+      'Discuss at least two genuine limitations: specific constraints on your method or scope, not generic "human error"',
+      'Suggest a meaningful extension that follows logically from your findings, not an arbitrary "I could do more"',
+      'Keep the conclusion to one or two paragraphs',
+      'Common mistake: introducing new calculations in the conclusion that were not part of the investigation',
+    ],
+  },
+]
