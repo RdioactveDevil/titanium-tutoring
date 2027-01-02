@@ -203,7 +203,6 @@ function Decoder() {
         </div>
 
         <button type="submit" className="tt-btn">Decode the report</button>
-        <p className="tl-small">The report is read by an AI service, Claude by Anthropic, and we don’t keep a copy. AI can make mistakes, so check anything important with the teacher. Cover the surname and school if you like. <Link href="/privacy">Privacy policy</Link></p>
       </form>
     </div>
   )
