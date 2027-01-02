@@ -34,3 +34,12 @@ export function readResult(data: unknown): Result | null {
     resources: list(d.resources).map((r) => ({ title: str(r.title), url: str(r.url), description: str(r.description) })).filter((r) => r.title && r.url.startsWith('https://')),
   }
 }
+
+/** A short code for why the AI service refused a report. Says nothing about the report or the key. */
+export function failureCode(status: number, message: unknown): string {
+  if (typeof message === 'string' && /credit|billing/i.test(message)) return 'credit'
+  if (status === 401 || status === 403) return 'key'
+  if (status === 404) return 'model'
+  if (status === 429 || status >= 500) return 'busy'
+  return `ai-${status}`
+}

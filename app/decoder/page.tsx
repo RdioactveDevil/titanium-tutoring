@@ -47,18 +47,22 @@ function Decoder() {
     setError('')
     setSent('no')
     setScreen('loading')
+    let code = 'connection'
     try {
       const res = await fetch('/api/decode', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...child, ...(mode === 'upload' ? { fileData: file!.data, fileType: file!.type } : { comments }) }),
       })
-      const analysis = res.ok ? readResult(await res.json()) : null
+      code = `server-${res.status}`
+      const data = await res.json()
+      if (!res.ok && typeof data?.code === 'string') code = data.code
+      const analysis = res.ok ? readResult(data) : null
       if (!analysis) throw new Error()
       setResult(analysis)
       setScreen('results')
     } catch {
-      setError('We couldn’t read the report this time. Nothing is wrong with your child’s report. Please try again later, or book a free call and we will go through it with you.')
+      setError(`We couldn’t read the report this time. Nothing is wrong with your child’s report. Please try again later, or book a free call and we will go through it with you. (Code: ${code})`)
       setScreen('form')
     }
   }

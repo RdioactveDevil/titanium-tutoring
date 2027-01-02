@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { posts } from "../../app/data/posts";
-import { readResult } from "../../app/decoder/result";
+import { failureCode, readResult } from "../../app/decoder/result";
 import { sections } from "../../app/resources/sace-investigation-guide/sections";
 
 describe("blog posts", () => {
@@ -36,6 +36,13 @@ describe("report card decoder", () => {
   });
   it.each([[null], [{ error: "Analysis failed" }], [{ ...good, gaps: [] }], [{ ...good, overallScore: undefined }], [{ ...good, summary: "" }]])("refuses %j, so a parent never sees an empty or invented score", (bad) => {
     expect(readResult(bad)).toBeNull();
+  });
+  it("gives a code for each way the AI service can refuse", () => {
+    expect(failureCode(400, "Your credit balance is too low")).toBe("credit");
+    expect(failureCode(401, "invalid x-api-key")).toBe("key");
+    expect(failureCode(404, "model: x")).toBe("model");
+    expect(failureCode(529, "Overloaded")).toBe("busy");
+    expect(failureCode(400, undefined)).toBe("ai-400");
   });
   it("has no sample report or sign-up list left in the page", () => {
     const page = readFileSync("app/decoder/page.tsx", "utf8");
